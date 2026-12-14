@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniConnect financial model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* Plan: a dark brand strip on top; below it a sticky assumptions column and a results column that opens with the verdict and six figures, then the charts. */
+:root{--bg:#F6F2F0;--surface:#FFFFFF;--surface-2:#F3EBE7;--ink:#1F1A18;--ink-2:#6B5D57;--line:#E9DFDA;--axis:#CFC3BD;--brand:#6E3B2F;--on-brand:#FFFFFF;--rose:#DDBFB7;--strip:#1F1A18;--on-strip:#F6EDE9;--s1:#B4533C;--s2:#00897B;--s3:#E0A12A;--mute:#8C7F79;--good:#0AAC23;--good-ink:#006C10;--bad:#DC3C3D;--bad-ink:#B42323;--warn:#FBB315;--warn-ink:#6B4700;--shadow:0 1px 2px rgba(31,26,24,.05),0 8px 24px -12px rgba(31,26,24,.12);--display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141010;--surface:#1D1715;--surface-2:#2A211E;--ink:#F3ECE8;--ink-2:#B5A7A0;--line:#3A2E2A;--axis:#5A4A43;--brand:#E2B8AC;--on-brand:#1F1A18;--rose:#6E3B2F;--strip:#0E0B0A;--on-strip:#F6EDE9;--s1:#D47159;--s2:#1FA898;--s3:#C48D22;--mute:#8E817B;--good:#0AAC23;--good-ink:#53C556;--bad:#DC3C3D;--bad-ink:#EB6263;--warn:#FBB315;--warn-ink:#FBB315;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141010;--surface:#1D1715;--surface-2:#2A211E;--ink:#F3ECE8;--ink-2:#B5A7A0;--line:#3A2E2A;--axis:#5A4A43;--brand:#E2B8AC;--on-brand:#1F1A18;--rose:#6E3B2F;--strip:#0E0B0A;--on-strip:#F6EDE9;--s1:#D47159;--s2:#1FA898;--s3:#C48D22;--mute:#8E817B;--good:#0AAC23;--good-ink:#53C556;--bad:#DC3C3D;--bad-ink:#EB6263;--warn:#FBB315;--warn-ink:#FBB315;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+a{color:var(--brand)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1380px;margin:0 auto;padding:0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.muted{color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:radial-gradient(70% 160% at 88% -20%,rgba(221,191,183,.26),transparent 62%),var(--strip);color:var(--on-strip)}
+.strip .wrap{display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
+.mark{display:flex;align-items:center;gap:10px;font:700 20px/1 var(--display);letter-spacing:-.01em}
+.mark svg{color:#E8C4B8}
+.strip h1{font:700 clamp(22px,2.6vw,30px)/1.1 var(--display);letter-spacing:-.02em;flex:1 1 320px}
+.strip p{font-size:14px;color:#D9C8C1;max-width:44ch}
+</style>
+<header class="strip">
+  <div class="wrap">
+    <div class="mark"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 8v4.5a5.5 5.5 0 0 0 11 0V8"/><circle cx="6.5" cy="4.8" r="2.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="4.8" r="2.3" fill="currentColor" stroke="none"/></svg>UniConnect</div>
+    <h1>Financial model, 2027 to 2029</h1>
+    <p>Draft for the team. Move a slider and every number and chart updates. All figures are our planning assumptions.</p>
+  </div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start;padding-top:22px;padding-bottom:48px}
+.side{position:sticky;top:14px;padding:18px 18px 20px;display:grid;gap:18px;max-height:calc(100vh - 28px);overflow:auto}
+.side h2{font:700 18px/1.2 var(--display);letter-spacing:-.01em}
+.group{display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.group h3{font-size:14px;font-weight:700}
+.ctl{display:grid;gap:4px}
+.ctl-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13.5px}
+.ctl-head label{color:var(--ink-2)}
+.ctl-head output{font-weight:700;white-space:nowrap}
+.ctl input[type=range]{width:100%;accent-color:var(--s1);height:22px;margin:0}
+.ctl input[type=range]:disabled{opacity:.4}
+.hint{font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.flag{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:var(--warn-ink);background:color-mix(in srgb,var(--warn) 16%,var(--surface));border-radius:8px;padding:6px 8px}
+.flag[hidden]{display:none}
+.seg{display:grid;gap:6px}
+.seg label{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.35}
+.seg label:has(input:checked){border-color:var(--s1);background:color-mix(in srgb,var(--s1) 8%,var(--surface))}
+.seg input{accent-color:var(--s1);margin:2px 0 0;flex:none}
+.seg b{display:block;font-weight:700}
+.reset{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
+.reset:hover{background:var(--surface-2)}
+.main{display:grid;gap:18px;min-width:0}
+.main>*{min-width:0}
+@media (max-width:980px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}}
+</style>
+<div class="wrap app">
+  <aside class="card side" aria-label="Assumptions">
+    <h2>Assumptions</h2>
+    <fieldset class="seg" style="border:0;padding:0;margin:0">
+      <legend class="ctl-head" style="padding:0;margin-bottom:6px"><span style="font-weight:700;font-size:14px">How revenue starts</span></legend>
+      <label for="t-ramp"><input type="radio" name="timing" id="t-ramp" value="ramp"><span><b>Step by step, after a free pilot</b>Companies join month by month. Recommended.</span></label>
+      <label for="t-full"><input type="radio" name="timing" id="t-full" value="full"><span><b>Everyone pays from January 2027</b>Every customer pays twelve months a year. First draft.</span></label>
+    </fieldset>
+    <div class="ctl"><div class="ctl-head"><label for="pilot">Free pilot</label><output id="o-pilot" for="pilot"></output></div><input type="range" id="pilot" min="0" max="9" step="1"></div>
+
+    <div class="group">
+      <h3>Companies</h3>
+      <div class="ctl"><div class="ctl-head"><label for="priceCo">Subscription per month</label><output id="o-priceCo" for="priceCo"></output></div><input type="range" id="priceCo" min="19" max="149" step="5"></div>
+      <div class="ctl"><div class="ctl-head"><label for="pricePrem">Premium offer</label><output id="o-pricePrem" for="pricePrem"></output></div><input type="range" id="pricePrem" min="40" max="160" step="10"></div>
+      <div class="ctl"><div class="ctl-head"><label for="co27">Paying companies, end of 2027</label><output id="o-co27" for="co27"></output></div><input type="range" id="co27" min="0" max="60" step="1"></div>
+      <div class="ctl"><div class="ctl-head"><label for="co28">Paying companies, end of 2028</label><output id="o-co28" for="co28"></output></div><input type="range" id="co28" min="0" max="120" step="1"></div>
+      <div class="ctl"><div class="ctl-head"><label for="co29">Paying companies, end of 2029</label><output id="o-co29" for="co29"></output></div><input type="range" id="co29" min="0" max="200" step="1"></div>
+      <p class="hint" id="h-co"></p>
+    </div>
+
+    <div class="group">
+      <h3>Students</h3>
+      <p class="hint">Free for every student. A small share buys the optional premium.</p>
+      <div class="ctl"><div class="ctl-head"><label for="studPay">Students who buy the premium</label><output id="o-studPay" for="studPay"></output></div><input type="range" id="studPay" min="0" max="25" step="1"></div>
+      <div class="ctl"><div class="ctl-head"><label for="studFee">Premium price per month</label><output id="o-studFee" for="studFee"></output></div><input type="range" id="studFee" min="0" max="10" step="1"></div>
+      <div class="ctl"><div class="ctl-head"><label for="st27">Active students, end of 2027</label><output id="o-st27" for="st27"></output></div><input type="range" id="st27" min="0" max="1000" step="25"></div>
+      <div class="ctl"><div class="ctl-head"><label for="st28">Active students, end of 2028</label><output id="o-st28" for="st28"></output></div><input type="range" id="st28" min="0" max="1500" step="25"></div>
+      <div class="ctl"><div class="ctl-head"><label for="st29">Active students, end of 2029</label><output id="o-st29" for="st29"></output></div><input type="range" id="st29" min="0" max="2000" step="25"></div>
+      <p class="flag" id="f-st" hidden><span aria-hidden="true">▲</span><span id="f-st-text"></span></p>
+    </div>
+
+    <div class="group">
+      <h3>Costs and customer value</h3>
+      <div class="ctl"><div class="ctl-head"><label for="costPct">Costs, compared with our estimate</label><output id="o-costPct" for="costPct"></output></div><input type="range" id="costPct" min="70" max="150" step="5"></div>
+      <div class="ctl"><div class="ctl-head"><label for="lifetime">A company stays</label><output id="o-lifetime" for="lifetime"></output></div><input type="range" id="lifetime" min="12" max="48" step="6"></div>
+    </div>
+    <button class="reset" type="button" id="reset">Back to the recommended plan</button>
+  </aside>
+
+  <main class="main">
+<style>
+.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.presets span{font-size:13.5px;color:var(--ink-2);margin-right:2px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;cursor:pointer}
+.chip:hover{background:var(--surface-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.verdict{padding:20px 22px;display:grid;gap:14px}
+.verdict h2{font:700 clamp(19px,2vw,24px)/1.25 var(--display);letter-spacing:-.015em;max-width:38ch}
+.verdict p{max-width:70ch}
+.scroll{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th,.cmp td{padding:7px 10px;text-align:right;border-top:1px solid var(--line)}
+.cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0}
+.cmp thead th{border-top:0;color:var(--ink-2);font-weight:600}
+.cmp tbody th{font-weight:600}
+.pos{color:var(--good-ink)}.neg{color:var(--bad-ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1180px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.tiles{grid-template-columns:1fr}}
+.tile{padding:16px 18px;display:grid;gap:4px;align-content:start}
+.tile .k{font-size:13.5px;color:var(--ink-2)}
+.tile .v{font:700 30px/1.15 var(--body);letter-spacing:-.02em}
+.tile .s{font-size:13px;color:var(--ink-2);line-height:1.4}
+</style>
+    <div class="presets" role="group" aria-label="Scenarios">
+      <span>Scenario</span>
+      <button class="chip" type="button" data-preset="recommended">Recommended</button>
+      <button class="chip" type="button" data-preset="draft">First draft</button>
+      <button class="chip" type="button" data-preset="nofee">No student premium</button>
+      <button class="chip" type="button" data-preset="half">Half the companies</button>
+    </div>
+
+    <section class="card verdict" aria-live="polite">
+      <h2 id="v-head"></h2>
+      <p class="muted" id="v-text"></p>
+      <div class="scroll"><table class="cmp num">
+        <thead><tr><th scope="col">Profit before tax, CHF</th><th scope="col">2027</th><th scope="col">2028</th><th scope="col">2029</th><th scope="col">Three years</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">This scenario</th><td id="c-a0"></td><td id="c-a1"></td><td id="c-a2"></td><td id="c-a3"></td></tr>
+          <tr class="muted"><th scope="row">First draft, 10 December</th><td id="c-b0"></td><td id="c-b1"></td><td id="c-b2"></td><td id="c-b3"></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="tiles" aria-label="Key figures">
+      <div class="card tile"><span class="k">Revenue in 2029</span><span class="v" id="k-rev"></span><span class="s" id="k-rev-s"></span></div>
+      <div class="card tile"><span class="k">Profit in 2029, before tax</span><span class="v" id="k-profit"></span><span class="s" id="k-profit-s"></span></div>
+      <div class="card tile"><span class="k">Money we need to start</span><span class="v" id="k-need"></span><span class="s" id="k-need-s"></span></div>
+      <div class="card tile"><span class="k">Cash is back above zero</span><span class="v" id="k-be"></span><span class="s" id="k-be-s"></span></div>
+      <div class="card tile"><span class="k">Companies to break even</span><span class="v" id="k-bec"></span><span class="s" id="k-bec-s"></span></div>
+      <div class="card tile"><span class="k">Return on winning a company</span><span class="v" id="k-ratio"></span><span class="s" id="k-ratio-s"></span></div>
+    </section>
+
+<style>
+.chart{padding:18px 20px 16px;display:grid;gap:10px;min-width:0;align-content:start}
+.chart h2{font:700 17px/1.25 var(--display);letter-spacing:-.01em}
+.chart .sub{font-size:13.5px;color:var(--ink-2);max-width:78ch}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend i.dash{height:0;width:16px;border-top:2px dashed var(--ink-2);border-radius:0}
+.plot{width:100%;min-width:0}
+.plot svg{display:block;width:100%;height:auto;overflow:visible;outline-offset:4px}
+.ax{fill:var(--ink-2);font:12px var(--body);font-variant-numeric:tabular-nums}
+.lbl{fill:var(--ink);font:600 12.5px var(--body)}
+.lbl2{fill:var(--ink-2);font:12.5px var(--body)}
+.halo{paint-order:stroke;stroke:var(--surface);stroke-opacity:.85;stroke-width:5px;stroke-linejoin:round}
+.grid{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+.ref{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+.f1{fill:var(--s1)}.f2{fill:var(--s2)}.f3{fill:var(--s3)}.fm{fill:var(--mute)}.fb{fill:var(--brand)}
+.band{fill:var(--surface-2)}
+.line1{stroke:var(--s1);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.area1{fill:var(--s1);opacity:.1}
+.dot{fill:var(--s1);stroke:var(--surface);stroke-width:2}
+.cross{stroke:var(--ink-2);stroke-width:1}
+.hit{fill:transparent}
+.hl{fill:var(--ink);opacity:.06}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:1180px){.two{grid-template-columns:1fr}}
+@media (forced-colors:active),print{.f2{fill:url(#hatch45)}.f3{fill:url(#hatch135)}}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:260px}
+.tip[hidden]{display:none}
+.tip .t{font-weight:700;margin-bottom:3px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tip .r span:first-child{display:inline-flex;align-items:center;gap:6px;opacity:.82}
+.tip .r b{font-weight:700;font-variant-numeric:tabular-nums}
+.tip i{width:10px;height:3px;border-radius:2px;flex:none}
+</style>
+    <section class="card chart">
+      <h2>Cash position, month by month</h2>
+      <p class="sub" id="cash-sub"></p>
+      <div class="plot" id="p-cash"></div>
+    </section>
+
+    <section class="card chart">
+      <h2>Monthly revenue by source, against monthly costs</h2>
+      <p class="sub" id="rev-sub"></p>
+      <div class="legend" aria-hidden="true"><span><i style="background:var(--s1)"></i>Company subscriptions</span><span><i style="background:var(--s2)"></i>Premium offers</span><span><i style="background:var(--s3)"></i>Student premium, optional</span><span><i class="dash"></i>Monthly costs</span></div>
+      <div class="plot" id="p-rev"></div>
+    </section>
+
+<style>
+.chips3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13.5px}
+.pill{display:flex;gap:6px;align-items:baseline;justify-content:center;flex-wrap:wrap;text-align:center;padding:7px 8px;border-radius:10px;background:var(--surface-2);font-weight:600}
+.pill small{font-weight:400;color:var(--ink-2);font-size:12.5px}
+.unit-note{font-size:14px;max-width:60ch}
+</style>
+    <div class="two">
+      <section class="card chart">
+        <h2>Revenue and costs per year</h2>
+        <p class="sub">Profit is revenue minus costs, before tax. The founders take no salary.</p>
+        <div class="legend" aria-hidden="true"><span><i style="background:var(--s1)"></i>Revenue</span><span><i style="background:var(--mute)"></i>Costs</span></div>
+        <div class="plot" id="p-year"></div>
+        <div class="chips3" id="year-pills"></div>
+      </section>
+      <section class="card chart">
+        <h2>Is one company worth it?</h2>
+        <p class="sub">What it costs to win one paying company, and what that company pays us while it stays.</p>
+        <div class="plot" id="p-unit"></div>
+        <p class="unit-note" id="unit-note"></p>
+      </section>
+    </div>
+
+<style>
+.tor{display:grid;gap:10px;--tm:56%}
+@media (max-width:600px){.tor{--tm:40%}}
+.tor-base{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:13px;color:var(--ink-2)}
+.tor-base span:first-child{text-align:right;padding-right:10px;border-right:1px solid var(--axis)}
+.tor-base span:last-child{padding-left:10px}
+.tor-row{display:grid;gap:3px}
+.tor-name{font-weight:600;font-size:14px;text-align:center}
+.tor-bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tor-half{display:flex;align-items:center;gap:8px;min-width:0}
+.tor-left{justify-content:flex-end;border-right:1px solid var(--axis)}
+.tor-bar{height:16px;min-width:2px;flex:none;width:calc(var(--w) * var(--tm))}
+.tor-left .tor-bar{background:var(--bad);border-radius:4px 0 0 4px}
+.tor-right .tor-bar{background:var(--good);border-radius:0 4px 4px 0}
+.tor-val{font-size:12.5px;line-height:1.3;color:var(--ink-2);flex:0 1 auto;min-width:64px}
+.tor-left .tor-val{text-align:right}
+.tor-val b{display:block;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+    <section class="card chart">
+      <h2>What moves the three-year result most</h2>
+      <p class="sub" id="tor-sub"></p>
+      <div class="tor-base" aria-hidden="true"><span>▼ Worse case</span><span>Better case ▲</span></div>
+      <div class="tor" id="tor"></div>
+    </section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;text-align:right;border-top:1px solid var(--line);vertical-align:top}
+.tbl th:first-child,.tbl td:first-child{text-align:left;padding-left:0}
+.tbl thead th{border-top:0;color:var(--ink-2);font-weight:600}
+.tbl tbody th{font-weight:400}
+.tbl tr.sum th,.tbl tr.sum td{font-weight:700;border-top:1px solid var(--axis)}
+.tbl tr.gap th,.tbl tr.gap td{border-top:1px solid var(--axis)}
+.cbar{display:block;height:4px;border-radius:2px;background:var(--brand);margin:5px 0 0 auto;min-width:0}
+details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+</style>
+    <div class="two">
+      <section class="card chart">
+        <h2>Plan in numbers</h2>
+        <p class="sub">The table behind the charts, in CHF.</p>
+        <div class="scroll"><table class="tbl num" id="t-plan"></table></div>
+      </section>
+      <section class="card chart">
+        <h2>Costs by line</h2>
+        <p class="sub">Each bar is drawn on the same scale, so the big cost lines stand out.</p>
+        <div class="scroll"><table class="tbl num" id="t-costs"></table></div>
+      </section>
+    </div>
+
+    <section class="card chart">
+      <details>
+        <summary>Show all 36 months as a table</summary>
+        <div class="scroll"><table class="tbl num" id="t-months"></table></div>
+      </details>
+    </section>
+
+<style>
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dec article{background:var(--surface-2);border-radius:12px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.dec h3{font-size:15px;font-weight:700}
+.dec p{font-size:14px;color:var(--ink-2)}
+.foot{font-size:13px;color:var(--ink-2);display:grid;gap:8px;padding:4px 2px 0}
+.foot ul{margin:0;padding-left:18px;display:grid;gap:4px}
+</style>
+    <section class="card chart">
+      <h2>The decisions for the team</h2>
+      <p class="sub">Each answer below is calculated from the sliders, so it changes when you change an assumption.</p>
+      <div class="dec" id="dec"></div>
+    </section>
+
+    <footer class="foot">
+      <p><strong>How the model counts.</strong> Paying companies and active students grow evenly from one year-end target to the next. Paid plans start when the free pilot ends. Premium offers are counted as whole offers per year. Costs are spread evenly over the twelve months of a year. Tax is the flat 12.5% of Liechtenstein, after the loss of earlier years is used up.</p>
+      <p><strong>Where the numbers come from.</strong> Prices, customer numbers and costs are the team's own assumptions from the financial draft of 10 December 2026. They still have to be tested with companies and students.</p>
+      <ul>
+        <li>Unlimited job ads for one year cost CHF 350 at the University of Geneva and CHF 2,000 at EPFL. A premium placement in Geneva costs CHF 80. <a href="https://emploi.unige.ch/en/publication-rates">Geneva price list</a>, <a href="https://www.epfl.ch/about/recruiting/wp-content/uploads/2026/01/EPFL-Employability-and-Development-Center_Price-list_-2025-ENG.pdf">EPFL price list</a></li>
+        <li>A single 30-day ad on a regional job board costs CHF 420, and the add-on for Liechtenstein costs CHF 480 more. <a href="https://storage.jobmittelland.ch/8bbd2000a9780986cc2b.pdf">CH Media price list, January 2026</a></li>
+        <li>Liechtenstein had 5,686 companies with employees at the end of 2025, 649 of them with ten or more jobs. <a href="https://www.statistikportal.li/de/themen/wirtschaftsbereiche-und-unternehmen/unternehmen-arbeitsplaetze">Statistik Liechtenstein</a></li>
+        <li>The University of Liechtenstein had 696 students on 15 November 2026. <a href="https://www.lie-zeit.li/2026/11/universitaet-liechtenstein-studierendenzahl-steigt-auf-knapp-700/">lie:zeit, 16 November 2026</a></li>
+        <li>Companies in Liechtenstein pay a flat income tax of 12.5%. <a href="https://www.llv.li/en/business/tax-duties-insurance/direct-taxes-legal-persons">National Administration</a></li>
+      </ul>
+    </footer>
+  </main>
+</div>
+
+<div class="tip" id="tip" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="hatch45" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="Canvas"/><line x1="0" y1="0" x2="0" y2="6" stroke="CanvasText" stroke-width="2.5"/></pattern>
+  <pattern id="hatch135" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="6" height="6" fill="Canvas"/><line x1="0" y1="0" x2="0" y2="6" stroke="CanvasText" stroke-width="2.5"/></pattern>
+</defs></svg>
+
+<script>
+// UniConnect financial model: single source of truth for the dashboard, the slides and the plan.
+// Inputs marked PAUL come from Paul's document of 10 Dec 2026.
+(function (root) {
+  const DEFAULTS = {
+    priceCo: 49,            // PAUL: CHF per company per month
+    pricePrem: 80,          // PAUL: CHF per premium offer
+    premPerCo: [20 / 15, 50 / 35, 90 / 60], // PAUL: premium offers per paying company per year
+    premScale: 1,
+    studFee: 5,             // PAUL: CHF per paying student per month
+    studPay: 0.10,          // PAUL: share of active students who pay
+    coEnd: [15, 35, 60],    // PAUL: paying companies at the end of each year
+    stEnd: [300, 450, 600], // PAUL: active students at the end of each year
+    timing: "ramp",         // "full" = Paul's draft (every customer pays 12 months), "ramp" = free pilot, then step by step
+    pilotMonths: 6,         // "ramp" only: free months before paid plans start (6 = paid from July 2027)
+    costs: [                // PAUL: CHF per year
+      ["Platform (Bubble, no-code)", [350, 1300, 1300]],
+      ["Other software", [300, 400, 500]],
+      ["Freelance help", [3000, 2000, 3000]],
+      ["Marketing", [2000, 3000, 4000]],
+      ["Finding companies", [1500, 2500, 3500]],
+      ["Administration", [1500, 1500, 2000]],
+      ["Student assistant", [0, 0, 8000]],
+    ],
+    costFactor: 1,
+    lifetimeMonths: 24,     // PAUL: a company stays about two years
+    marginShare: 0.9,       // PAUL: share of the subscription left after platform costs
+    taxRate: 0.125,         // Liechtenstein corporate income tax, flat rate
+  };
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const label = (m) => MONTHS[m % 12] + " " + (2027 + Math.floor(m / 12));
+  const lin = (a, b, t) => a + (b - a) * t;
+
+  function run(over) {
+    const p = Object.assign({}, DEFAULTS, over || {});
+    const M = 36, months = [], ps = p.timing === "full" ? 0 : p.pilotMonths;
+    for (let m = 0; m < M; m++) {
+      const y = Math.floor(m / 12), k = m % 12, mid = (k + 0.5) / 12;
+      let co, st, stPaying;
+      if (p.timing === "full") { co = p.coEnd[y]; st = p.stEnd[y]; stPaying = st * p.studPay; }
+      else {
+        if (y === 0) co = m < ps ? 0 : lin(0, p.coEnd[0], (m - ps + 0.5) / (12 - ps));
+        else co = lin(p.coEnd[y - 1], p.coEnd[y], mid);
+        st = lin(y === 0 ? 0 : p.stEnd[y - 1], p.stEnd[y], mid);
+        stPaying = m < ps ? 0 : st * p.studPay;
+      }
+      const offers = co * p.premPerCo[y] * p.premScale / 12;
+      months.push({ m, y, co, st, stPaying, offers, sub: co * p.priceCo, prem: offers * p.pricePrem, stu: stPaying * p.studFee,
+        cost: p.costs.reduce((a, c) => a + c[1][y], 0) / 12 * p.costFactor });
+    }
+    // Premium offers are whole offers: round the yearly count and scale the months to match.
+    for (let y = 0; y < 3; y++) {
+      const rows = months.filter((r) => r.y === y), raw = rows.reduce((a, r) => a + r.offers, 0), whole = Math.round(raw), f = raw > 0 ? whole / raw : 0;
+      rows.forEach((r) => { r.offers *= f; r.prem = r.offers * p.pricePrem; });
+    }
+    let cum = 0;
+    months.forEach((r) => { r.rev = r.sub + r.prem + r.stu; r.net = r.rev - r.cost; cum += r.net; r.cum = cum; });
+    const years = [0, 1, 2].map((y) => {
+      const rows = months.filter((r) => r.y === y), s = (f) => rows.reduce((a, r) => a + r[f], 0);
+      const o = { year: 2027 + y, sub: s("sub"), prem: s("prem"), stu: s("stu"), cost: s("cost"), offers: Math.round(s("offers")), coMonths: s("co"), coEnd: p.coEnd[y], stEnd: p.stEnd[y] };
+      o.rev = o.sub + o.prem + o.stu; o.profit = o.rev - o.cost; o.margin = o.rev > 0 ? o.profit / o.rev : null;
+      o.coAvg = o.coMonths / 12; o.stPayingEnd = rows[11].stPaying;
+      o.costLines = p.costs.map((c) => [c[0], c[1][y] * p.costFactor]);
+      return o;
+    });
+    // Tax: flat rate on profit, after earlier losses are used up.
+    let carry = 0;
+    years.forEach((o) => { if (o.profit < 0) { carry += -o.profit; o.tax = 0; } else { const use = Math.min(carry, o.profit); carry -= use; o.tax = (o.profit - use) * p.taxRate; } o.net = o.profit - o.tax; });
+    const cac = (p.costs[4][1][0] + 0.5 * p.costs[3][1][0]) * p.costFactor / Math.max(1, p.coEnd[0]);
+    const ltv = p.priceCo * p.lifetimeMonths * p.marginShare;
+    const low = months.reduce((a, r) => (r.cum < a.cum ? r : a), months[0]);
+    const beIdx = months.findIndex((r, i) => r.cum >= 0 && months.slice(i).every((q) => q.cum >= 0));
+    const firstPos = months.findIndex((r, i) => r.net >= 0 && months.slice(i).every((q) => q.net >= 0));
+    const perCoYear = (y) => p.priceCo * 12 + p.premPerCo[y] * p.premScale * p.pricePrem;
+    return { p, months, years, cac, ltv, ratio: ltv / cac, payback: cac / (p.priceCo * p.marginShare),
+      peakNeed: Math.min(0, low.cum), peakMonth: low.cum < 0 ? low.m : -1, beMonth: low.cum < 0 ? beIdx : 0, firstPosMonth: firstPos,
+      perCoYear: [0, 1, 2].map(perCoYear), beCompanies: years.map((o, y) => Math.ceil(o.cost / perCoYear(y))), cumEnd: months[M - 1].cum,
+      total: { rev: years.reduce((a, o) => a + o.rev, 0), cost: years.reduce((a, o) => a + o.cost, 0), profit: years.reduce((a, o) => a + o.profit, 0) } };
+  }
+  // What moves the three-year result: each row is [name, low case, high case] as overrides on the current inputs.
+  function sensitivity(over) {
+    const base = run(over), p = base.p, scale = (a, f) => a.map((v) => Math.round(v * f));
+    const rows = [
+      ["Paying companies", "30% fewer", { coEnd: scale(p.coEnd, 0.7) }, "30% more", { coEnd: scale(p.coEnd, 1.3) }],
+      ["Subscription price", "CHF " + (p.priceCo - 10), { priceCo: p.priceCo - 10 }, "CHF " + (p.priceCo + 10), { priceCo: p.priceCo + 10 }],
+      ["Costs", "20% higher", { costFactor: p.costFactor * 1.2 }, "20% lower", { costFactor: p.costFactor * 0.8 }],
+      ["Students who pay", "nobody", { studPay: 0 }, "twice as many", { studPay: p.studPay * 2 }],
+      ["Premium offers", "half as many", { premScale: p.premScale * 0.5 }, "50% more", { premScale: p.premScale * 1.5 }],
+    ];
+    if (p.timing !== "full") rows.push(["Free pilot", "9 months", { pilotMonths: 9 }, "3 months", { pilotMonths: 3 }]);
+    return { base: base.cumEnd, rows: rows.map(([name, lowLabel, lo, highLabel, hi]) => ({ name, lowLabel, highLabel,
+      low: run(Object.assign({}, over, lo)).cumEnd, high: run(Object.assign({}, over, hi)).cumEnd })) };
+  }
+  const api = { DEFAULTS, run, sensitivity, label, MONTHS };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.UCModel = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function () {
+  "use strict";
+  var M = window.UCModel, NS = "http://www.w3.org/2000/svg";
+  var BASE = { timing: "ramp", pilot: 6, priceCo: 49, pricePrem: 80, co27: 15, co28: 35, co29: 60, st27: 300, st28: 450, st29: 600, studPay: 10, studFee: 5, costPct: 100, lifetime: 24 };
+  var PRESETS = { recommended: {}, draft: { timing: "full" }, nofee: { studPay: 0 }, half: { co27: 8, co28: 18, co29: 30 } };
+  var UNI_STUDENTS = 696, BIG_COMPANIES = 649;
+  var state = Object.assign({}, BASE);
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat("en-US");
+  var abs = function (n) { return nf.format(Math.abs(Math.round(n))); };
+  var chf = function (n) { return (Math.round(n) < 0 ? "−" : "") + "CHF " + abs(n); };
+  var num = function (n) { return (Math.round(n) < 0 ? "−" : "") + abs(n); };
+  var signed = function (n) { var r = Math.round(n); return (r > 0 ? "+" : r < 0 ? "−" : "") + abs(n); };
+  var pct = function (x) { return Math.round(x * 100) + "%"; };
+  var label = M.label;
+
+  function inputs(s) {
+    return { timing: s.timing, pilotMonths: s.pilot, priceCo: s.priceCo, pricePrem: s.pricePrem, coEnd: [s.co27, s.co28, s.co29], stEnd: [s.st27, s.st28, s.st29],
+      studPay: s.studPay / 100, studFee: s.studFee, costFactor: s.costPct / 100, lifetimeMonths: s.lifetime };
+  }
+  var DRAFT = M.run(inputs(Object.assign({}, BASE, PRESETS.draft)));
+
+  /* ---------- small DOM helpers ---------- */
+  function svgEl(name, attrs, parent, text) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function h(name, attrs, parent, text) { var e = document.createElement(name); for (var k in attrs || {}) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function setText(id, t) { $(id).textContent = t; }
+  function niceStep(range, target) { var mag = Math.pow(10, Math.floor(Math.log10(range / target))), best = mag, err = Infinity; [1, 2, 2.5, 5, 10].forEach(function (c) { var e = Math.abs(range / (c * mag) - target); if (e < err) { err = e; best = c * mag; } }); return best; }
+  function ticks(min, max, target) { if (max - min < 1) max = min + 1; var step = niceStep(max - min, target || 4), lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, out = []; for (var v = lo; v <= hi + step / 2; v += step) out.push(Math.round(v)); return out; }
+  function axisFmt(list) { var big = Math.max.apply(null, list.map(Math.abs)) >= 10000; return function (v) { if (!big || v === 0) return num(v); var k = Math.abs(v) / 1000; return (v < 0 ? "−" : "") + (k % 1 ? k.toFixed(1) : k) + "K"; }; }
+
+  /* ---------- tooltip ---------- */
+  var tip = $("tip");
+  function showTip(cx, cy, title, rows) {
+    clear(tip); h("div", { class: "t" }, tip, title);
+    rows.forEach(function (r) { var row = h("div", { class: "r" }, tip), a = h("span", null, row); if (r.key) { var i = h("i", null, a); i.style.background = r.key; } a.appendChild(document.createTextNode(r.name)); h("b", null, row, r.value); });
+    tip.hidden = false;
+    var w = tip.offsetWidth, hh = tip.offsetHeight, x = cx + 14, y = cy - hh - 12;
+    if (x + w > window.innerWidth - 8) x = cx - w - 14;
+    if (x < 8) x = 8;
+    if (y < 8) y = cy + 16;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+  var cssVar = function (name) { return "var(" + name + ")"; };
+
+  /* Shared month-by-month hover: a band per month, crosshair, tooltip, arrow keys. */
+  function monthHover(svg, geo, r, draw, rowsFor) {
+    var idx = -1, g = svgEl("g", {}, svg);
+    function show(i) { idx = Math.max(0, Math.min(35, i)); clear(g); var pos = draw(g, idx), box = svg.getBoundingClientRect(), sx = box.width / geo.w; showTip(box.left + pos.x * sx, box.top + pos.y * sx, label(idx), rowsFor(r.months[idx])); }
+    function hide() { idx = -1; clear(g); hideTip(); }
+    var hit = svgEl("rect", { class: "hit", x: geo.l, y: geo.t, width: geo.pw, height: geo.ph }, svg);
+    hit.addEventListener("pointermove", function (e) { var box = svg.getBoundingClientRect(), x = (e.clientX - box.left) * geo.w / box.width; show(Math.floor((x - geo.l) / geo.pw * 36)); });
+    hit.addEventListener("pointerleave", hide);
+    svg.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); show(idx < 0 ? (e.key === "ArrowRight" ? 0 : 35) : idx + (e.key === "ArrowRight" ? 1 : -1)); } else if (e.key === "Escape") hide(); });
+    svg.addEventListener("blur", hide);
+  }
+  function frame(host, height, margins, aria) {
+    clear(host);
+    var w = Math.max(300, Math.floor(host.clientWidth)), svg = svgEl("svg", { viewBox: "0 0 " + w + " " + height, width: w, height: height, role: "img", tabindex: "0", "aria-label": aria }, host);
+    return { svg: svg, w: w, h: height, l: margins.l, t: margins.t, pw: w - margins.l - margins.r, ph: height - margins.t - margins.b };
+  }
+  function yAxis(geo, list, Y) { var f = axisFmt(list); list.forEach(function (v) { svgEl("line", { class: v === 0 ? "base" : "grid", x1: geo.l, x2: geo.l + geo.pw, y1: Y(v), y2: Y(v) }, geo.svg); svgEl("text", { class: "ax", x: geo.l - 8, y: Y(v) + 4, "text-anchor": "end" }, geo.svg, f(v)); }); }
+  function xAxisMonths(geo) {
+    var narrow = geo.pw < 520;
+    for (var m = 0; m < 36; m += 6) { if (narrow && m % 12) continue; var x = geo.l + m / 36 * geo.pw; svgEl("text", { class: "ax", x: x + 2, y: geo.t + geo.ph + 18 }, geo.svg, (m % 12 ? "Jul " : "Jan ") + (2027 + Math.floor(m / 12))); }
+    [12, 24].forEach(function (m) { var x = geo.l + m / 36 * geo.pw; svgEl("line", { class: "grid", x1: x, x2: x, y1: geo.t, y2: geo.t + geo.ph + 6 }, geo.svg); });
+  }
+
+  /* ---------- chart 1: cash position ---------- */
+  function cashChart(r) {
+    var lows = r.months.map(function (x) { return x.cum; }), lo = Math.min(0, Math.min.apply(null, lows)), hi = Math.max(0, Math.max.apply(null, lows));
+    var span = Math.max(1000, hi - lo), tk = ticks(lo - span * (lo < 0 ? 0.2 : 0.05), hi + span * 0.12, 6), y0 = tk[0], y1 = tk[tk.length - 1];
+    var geo = frame($("p-cash"), 320, { l: 52, r: 18, t: 16, b: 30 }, "Line chart of the cash position at the end of each month from January 2027 to December 2029. " + $("cash-sub").textContent);
+    var X = function (m) { return geo.l + (m + 1) / 36 * geo.pw; }, Y = function (v) { return geo.t + (y1 - v) / (y1 - y0) * geo.ph; };
+    if (r.p.timing !== "full" && r.p.pilotMonths > 0) { var bw = r.p.pilotMonths / 36 * geo.pw; svgEl("rect", { class: "band", x: geo.l, y: geo.t, width: bw, height: geo.ph, rx: 6 }, geo.svg); if (bw > 64) svgEl("text", { class: "lbl2 halo", x: geo.l + 8, y: geo.t + 20 }, geo.svg, "Free pilot"); }
+    yAxis(geo, tk, Y); xAxisMonths(geo);
+    var pts = [[geo.l, Y(0)]].concat(r.months.map(function (x) { return [X(x.m), Y(x.cum)]; }));
+    var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    svgEl("path", { class: "area1", d: d + " L" + pts[pts.length - 1][0].toFixed(1) + " " + Y(0) + " L" + geo.l + " " + Y(0) + " Z" }, geo.svg);
+    svgEl("path", { class: "line1", d: d }, geo.svg);
+    function mark(m, lines, dx, dy, anchor) { var x = X(m), y = Y(r.months[m].cum); svgEl("circle", { class: "dot", cx: x, cy: y, r: 5 }, geo.svg); lines.forEach(function (t, i) { svgEl("text", { class: (i ? "lbl2" : "lbl") + " halo", x: x + dx, y: y + dy + i * 16, "text-anchor": anchor }, geo.svg, t); }); }
+    var right = function (m) { return X(m) > geo.l + geo.pw * 0.62; };
+    if (r.peakMonth >= 0) mark(r.peakMonth, ["Lowest point: " + chf(r.peakNeed), label(r.peakMonth)], right(r.peakMonth) ? -8 : 8, 22, right(r.peakMonth) ? "end" : "start");
+    if (r.peakMonth >= 0 && r.beMonth > 0 && r.beMonth < 34) mark(r.beMonth, ["Back above zero", label(r.beMonth)], -8, -26, "end");
+    mark(35, [chf(r.cumEnd), "at the end of 2029"], -10, r.cumEnd >= 0 ? -24 : 24, "end");
+    monthHover(geo.svg, geo, r, function (g, i) { var x = X(i), y = Y(r.months[i].cum); svgEl("line", { class: "cross", x1: x, x2: x, y1: geo.t, y2: geo.t + geo.ph }, g); svgEl("circle", { class: "dot", cx: x, cy: y, r: 5 }, g); return { x: x, y: y }; },
+      function (x) { return [{ name: "Cash position", value: chf(x.cum) }, { name: "Revenue this month", value: chf(x.rev) }, { name: "Costs this month", value: chf(x.cost) }, { name: "Result this month", value: (x.net >= 0 ? "+" : "−") + abs(x.net) }]; });
+  }
+
+  /* ---------- chart 2: monthly revenue by source, with the cost line ---------- */
+  function revChart(r) {
+    var top = Math.max.apply(null, r.months.map(function (x) { return Math.max(x.rev, x.cost); })), tk = ticks(0, Math.max(500, top * 1.12), 4), y1 = tk[tk.length - 1];
+    var geo = frame($("p-rev"), 300, { l: 52, r: 64, t: 30, b: 30 }, "Stacked column chart of monthly revenue by source from January 2027 to December 2029, with monthly costs as a dashed line. " + $("rev-sub").textContent);
+    var band = geo.pw / 36, bw = Math.max(3, Math.min(24, band - 2)), X = function (m) { return geo.l + m * band + (band - bw) / 2; }, Y = function (v) { return geo.t + (1 - v / y1) * geo.ph; };
+    yAxis(geo, tk, Y); xAxisMonths(geo);
+    r.months.forEach(function (x) {
+      var segs = [["f1", x.sub], ["f2", x.prem], ["f3", x.stu]].filter(function (s) { return s[1] / y1 * geo.ph >= 1; }), acc = 0;
+      segs.forEach(function (s, i) {
+        var yTop = Y(acc + s[1]), hgt = Y(acc) - yTop, last = i === segs.length - 1, gap = last ? 0 : Math.min(2, hgt / 2), rad = Math.min(4, bw / 2, hgt);
+        if (last && hgt > rad) svgEl("path", { class: s[0], d: "M" + X(x.m) + " " + (yTop + hgt) + " V" + (yTop + rad) + " Q" + X(x.m) + " " + yTop + " " + (X(x.m) + rad) + " " + yTop + " H" + (X(x.m) + bw - rad) + " Q" + (X(x.m) + bw) + " " + yTop + " " + (X(x.m) + bw) + " " + (yTop + rad) + " V" + (yTop + hgt) + " Z" }, geo.svg);
+        else svgEl("rect", { class: s[0], x: X(x.m), y: yTop + gap, width: bw, height: Math.max(0.5, hgt - gap) }, geo.svg);
+        acc += s[1];
+      });
+    });
+    var costD = ""; r.years.forEach(function (o, y) { var c = o.cost / 12; costD += (y ? " L" : "M") + (geo.l + y * 12 * band) + " " + Y(c) + " L" + (geo.l + (y + 1) * 12 * band) + " " + Y(c); });
+    svgEl("path", { class: "ref", d: costD }, geo.svg);
+    var cEnd = r.years[2].cost / 12; svgEl("text", { class: "lbl2", x: geo.l + geo.pw + 8, y: Y(cEnd) - 2 }, geo.svg, "Costs"); svgEl("text", { class: "lbl", x: geo.l + geo.pw + 8, y: Y(cEnd) + 13 }, geo.svg, num(cEnd));
+    r.years.forEach(function (o, y) { svgEl("text", { class: "lbl", x: geo.l + (y * 12 + 6) * band, y: 14, "text-anchor": "middle" }, geo.svg, geo.pw < 420 ? (o.rev / 1000).toFixed(1) + "K" : o.year + ": " + chf(o.rev)); });
+    monthHover(geo.svg, geo, r, function (g, i) { svgEl("rect", { class: "hl", x: geo.l + i * band, y: geo.t, width: band, height: geo.ph }, g); return { x: geo.l + (i + 0.5) * band, y: Y(r.months[i].rev) }; },
+      function (x) { return [{ name: "Revenue", value: chf(x.rev) }, { key: cssVar("--s1"), name: "Subscriptions", value: num(x.sub) }, { key: cssVar("--s2"), name: "Premium offers", value: num(x.prem) }, { key: cssVar("--s3"), name: "Student premium", value: num(x.stu) }, { name: "Costs", value: chf(x.cost) }]; });
+  }
+
+  /* ---------- chart 3: revenue and costs per year ---------- */
+  function yearChart(r) {
+    var top = Math.max.apply(null, r.years.map(function (o) { return Math.max(o.rev, o.cost); })), tk = ticks(0, Math.max(1000, top * 1.15), 4), y1 = tk[tk.length - 1];
+    var geo = frame($("p-year"), 250, { l: 52, r: 12, t: 22, b: 28 }, "Column chart of revenue and costs per year. " + r.years.map(function (o) { return o.year + ": revenue " + chf(o.rev) + ", costs " + chf(o.cost); }).join(". ") + ".");
+    var Y = function (v) { return geo.t + (1 - v / y1) * geo.ph; }, gw = geo.pw / 3, bw = 24, gapb = Math.min(26, Math.max(8, gw - 2 * bw - 40));
+    yAxis(geo, tk, Y);
+    r.years.forEach(function (o, i) {
+      var cx = geo.l + gw * (i + 0.5);
+      [["f1", o.rev, "Revenue", cx - gapb / 2 - bw], ["fm", o.cost, "Costs", cx + gapb / 2]].forEach(function (b) {
+        var yTop = Y(b[1]), hgt = Math.max(1, Y(0) - yTop), rad = Math.min(4, hgt), x = b[3];
+        var bar = svgEl("path", { class: b[0], tabindex: "0", role: "img", "aria-label": b[2] + " " + o.year + ": " + chf(b[1]), d: "M" + x + " " + Y(0) + " V" + (yTop + rad) + " Q" + x + " " + yTop + " " + (x + rad) + " " + yTop + " H" + (x + bw - rad) + " Q" + (x + bw) + " " + yTop + " " + (x + bw) + " " + (yTop + rad) + " V" + Y(0) + " Z" }, geo.svg);
+        if (gw >= 110 || b[0] === "f1") svgEl("text", { class: "lbl", x: x + bw / 2, y: yTop - 6, "text-anchor": "middle" }, geo.svg, num(b[1]));
+        var on = function () { var box = bar.getBoundingClientRect(); bar.style.opacity = ".8"; showTip(box.left + box.width / 2, box.top, String(o.year), [{ key: cssVar(b[0] === "f1" ? "--s1" : "--mute"), name: b[2], value: chf(b[1]) }, { name: "Profit before tax", value: (o.profit >= 0 ? "+" : "−") + abs(o.profit) }]); };
+        var off = function () { bar.style.opacity = ""; hideTip(); };
+        bar.addEventListener("pointerenter", on); bar.addEventListener("pointerleave", off); bar.addEventListener("focus", on); bar.addEventListener("blur", off);
+      });
+      svgEl("text", { class: "ax", x: cx, y: geo.t + geo.ph + 18, "text-anchor": "middle" }, geo.svg, String(o.year));
+    });
+    var pills = $("year-pills"); clear(pills);
+    r.years.forEach(function (o) { var p = h("div", { class: "pill " + (o.profit >= 0 ? "pos" : "neg") }, pills); h("span", null, p, (o.profit >= 0 ? "▲ Profit " : "▼ Loss ") + abs(o.profit)); h("small", null, p, o.profit >= 0 && o.margin != null ? pct(o.margin) + " margin" : o.year + ", investment year"); });
+  }
+
+  /* ---------- chart 4: unit economics ---------- */
+  function unitChart(r) {
+    var three = r.cac * 3, max = Math.max(r.ltv, three) * 1.12, rows = [["fm", r.cac, "Cost to win one company"], ["f1", r.ltv, "What one company pays in " + r.p.lifetimeMonths + " months"]];
+    var geo = frame($("p-unit"), 176, { l: 4, r: 70, t: 34, b: 8 }, "Bar chart. Cost to win one company: " + chf(r.cac) + ". Value of one company over " + r.p.lifetimeMonths + " months: " + chf(r.ltv) + ". Rule of thumb, three times the cost: " + chf(three) + ".");
+    var X = function (v) { return geo.l + v / max * geo.pw; };
+    rows.forEach(function (b, i) {
+      var y = geo.t + 10 + i * 62, w = Math.max(2, X(b[1]) - geo.l), rad = Math.min(4, w);
+      
+      svgEl("path", { class: b[0], d: "M" + geo.l + " " + y + " H" + (geo.l + w - rad) + " Q" + (geo.l + w) + " " + y + " " + (geo.l + w) + " " + (y + rad) + " V" + (y + 24 - rad) + " Q" + (geo.l + w) + " " + (y + 24) + " " + (geo.l + w - rad) + " " + (y + 24) + " H" + geo.l + " Z" }, geo.svg);
+      svgEl("text", { class: "lbl", x: geo.l + w + 8, y: y + 17 }, geo.svg, chf(b[1]));
+    });
+    var rx = X(three); svgEl("line", { class: "ref", x1: rx, x2: rx, y1: 16, y2: geo.t + geo.ph }, geo.svg);
+    rows.forEach(function (b, i) { svgEl("text", { class: "lbl2 halo", x: geo.l, y: geo.t + 4 + i * 62 }, geo.svg, b[2]); });
+    svgEl("text", { class: "lbl2", x: rx > geo.w * 0.6 ? rx - 6 : rx + 6, y: 12, "text-anchor": rx > geo.w * 0.6 ? "end" : "start" }, geo.svg, "3 times the cost: " + chf(three));
+    setText("unit-note", "One company brings in " + r.ratio.toFixed(1) + " times what it costs to win, and it pays back that cost after about " + Math.max(1, Math.round(r.payback)) + " months. A common rule of thumb asks for 3 times or more. The cost counts our budget for finding companies and half of the marketing in 2027, but not our own time.");
+  }
+
+  /* ---------- chart 5: what moves the result ---------- */
+  function tornado(s) {
+    var host = $("tor"); clear(host);
+    var rows = s.rows.slice().sort(function (a, b) { return (b.high - b.low) - (a.high - a.low); }), maxDev = Math.max.apply(null, rows.map(function (x) { return Math.max(Math.abs(x.low - s.base), Math.abs(x.high - s.base)); })) || 1;
+    setText("tor-sub", "Result of all three years together, before tax. Base: " + chf(s.base) + ". Each bar changes one assumption and leaves the rest as they are.");
+    rows.forEach(function (x) {
+      var row = h("div", { class: "tor-row" }, host); h("div", { class: "tor-name" }, row, x.name);
+      var bars = h("div", { class: "tor-bars" }, row);
+      [["tor-left", x.lowLabel, x.low], ["tor-right", x.highLabel, x.high]].forEach(function (side) {
+        var half = h("div", { class: "tor-half " + side[0] }, bars), val = h("span", { class: "tor-val" }, null, side[1]); h("b", null, val, chf(side[2]));
+        var bar = h("div", { class: "tor-bar" }, null); bar.style.setProperty("--w", (Math.abs(side[2] - s.base) / maxDev).toFixed(3));
+        if (side[0] === "tor-left") { half.appendChild(val); half.appendChild(bar); } else { half.appendChild(bar); half.appendChild(val); }
+      });
+    });
+  }
+
+  /* ---------- tables ---------- */
+  function tableHead(table, cols) { clear(table); var tr = h("tr", null, h("thead", null, table)); cols.forEach(function (c) { h("th", { scope: "col" }, tr, c); }); return h("tbody", null, table); }
+  function planTable(r) {
+    var tb = tableHead($("t-plan"), ["", "2027", "2028", "2029"]);
+    function row(name, f, cls) { var tr = h("tr", cls ? { class: cls } : null, tb); h("th", { scope: "row" }, tr, name); r.years.forEach(function (o) { var v = f(o), td = h("td", null, tr, typeof v === "string" ? v : num(v)); if (cls === "sum pl") td.className = v >= 0 ? "pos" : "neg"; }); }
+    row("Company subscriptions", function (o) { return o.sub; }); row("Premium offers", function (o) { return o.prem; }); row("Student premium", function (o) { return o.stu; });
+    row("Revenue", function (o) { return o.rev; }, "sum"); row("Costs", function (o) { return o.cost; });
+    row("Profit before tax", function (o) { return o.profit; }, "sum pl"); row("Margin", function (o) { return o.margin == null || o.profit < 0 ? "negative" : pct(o.margin); });
+    row("Tax, 12.5%", function (o) { return o.tax; }); row("Profit after tax", function (o) { return o.net; }, "sum");
+    row("Paying companies, end of year", function (o) { return o.coEnd; }, "gap"); row("Premium offers sold", function (o) { return o.offers; }); row("Active students, end of year", function (o) { return o.stEnd; });
+  }
+  function costTable(r) {
+    var tb = tableHead($("t-costs"), ["", "2027", "2028", "2029"]), max = Math.max.apply(null, r.years.map(function (o) { return Math.max.apply(null, o.costLines.map(function (c) { return c[1]; })); })) || 1;
+    r.p.costs.forEach(function (c, i) { var tr = h("tr", null, tb); h("th", { scope: "row" }, tr, c[0]); r.years.forEach(function (o) { var v = o.costLines[i][1], td = h("td", null, tr, num(v)), b = h("span", { class: "cbar" }, td); b.style.width = (v / max * 100).toFixed(1) + "%"; }); });
+    var tr = h("tr", { class: "sum" }, tb); h("th", { scope: "row" }, tr, "Total costs"); r.years.forEach(function (o) { h("td", null, tr, num(o.cost)); });
+  }
+  function monthTable(r) {
+    var tb = tableHead($("t-months"), ["Month", "Paying companies", "Revenue", "Costs", "Result", "Cash position"]);
+    r.months.forEach(function (x) { var tr = h("tr", null, tb); h("th", { scope: "row" }, tr, label(x.m)); [x.co.toFixed(1), num(x.rev), num(x.cost), signed(x.net), num(x.cum)].forEach(function (v) { h("td", null, tr, v); }); });
+  }
+
+  /* ---------- text blocks ---------- */
+  function verdict(r) {
+    var y = r.years, word = function (o) { return o.year + ": " + (o.profit >= 0 ? "profit of " : "loss of ") + chf(Math.abs(o.profit)); };
+    var head = y[0].profit < 0 && y[1].profit >= 0 && y[2].profit >= 0 ? "2027 is an investment year. From 2028 the plan earns money." : y.every(function (o) { return o.profit >= 0; }) ? "The plan is profitable in every year." : y[2].profit < 0 ? "Careful: with these assumptions 2029 ends with a loss." : "The plan is not profitable in every year.";
+    setText("v-head", head);
+    var cash = r.peakMonth < 0 ? "Cash never drops below zero." : "We need " + chf(-r.peakNeed) + " to cover the lowest cash point in " + label(r.peakMonth) + (r.beMonth > 0 ? ", and it is earned back by " + label(r.beMonth) + "." : ". It is not earned back by the end of 2029.");
+    setText("v-text", y.map(word).join(". ") + ". " + cash);
+    y.forEach(function (o, i) { var a = $("c-a" + i); a.textContent = signed(o.profit); a.className = o.profit >= 0 ? "pos" : "neg"; setText("c-b" + i, signed(DRAFT.years[i].profit)); });
+    var a3 = $("c-a3"); a3.textContent = signed(r.total.profit); a3.className = r.total.profit >= 0 ? "pos" : "neg"; setText("c-b3", signed(DRAFT.total.profit));
+    setText("cash-sub", r.peakMonth < 0 ? "Money earned minus money spent since January 2027. It stays above zero in every month." : "Money earned minus money spent since January 2027. It falls to " + chf(r.peakNeed) + " in " + label(r.peakMonth) + (r.beMonth > 0 ? " and is back above zero in " + label(r.beMonth) + "." : " and is still below zero at the end of 2029."));
+    setText("rev-sub", r.firstPosMonth === 0 ? "Revenue covers the monthly costs from the first month." : r.firstPosMonth > 0 ? "From " + label(r.firstPosMonth) + " the columns stay above the dashed cost line: each month then earns more than it costs." : "Revenue does not stay above the monthly costs in this scenario.");
+  }
+  function tiles(r) {
+    var y = r.years;
+    setText("k-rev", chf(y[2].rev)); setText("k-rev-s", chf(y[0].rev) + " in 2027 and " + chf(y[1].rev) + " in 2028.");
+    setText("k-profit", chf(y[2].profit)); setText("k-profit-s", y[2].profit >= 0 && y[2].margin != null ? pct(y[2].margin) + " of revenue stays as profit." : "Costs are higher than revenue.");
+    setText("k-need", chf(-r.peakNeed)); setText("k-need-s", r.peakMonth < 0 ? "Cash stays above zero." : "The lowest cash point, in " + label(r.peakMonth) + ".");
+    setText("k-be", r.peakMonth < 0 ? "Always" : r.beMonth > 0 ? label(r.beMonth) : "Not by 2029"); setText("k-be-s", r.firstPosMonth >= 0 ? "Each month earns more than it costs from " + label(r.firstPosMonth) + "." : "Monthly costs stay higher than monthly revenue.");
+    setText("k-bec", String(r.beCompanies[1])); setText("k-bec-s", "Paying companies that cover the 2028 costs. The plan has " + r.p.coEnd[1] + " by the end of 2028.");
+    setText("k-ratio", r.ratio.toFixed(1) + " times"); setText("k-ratio-s", chf(r.ltv) + " earned for " + chf(r.cac) + " spent to win it (LTV to CAC).");
+  }
+  function decisions(r, s) {
+    var host = $("dec"); clear(host); var p = r.p, yr = p.priceCo * 12, tot = r.total, sum = function (f) { return r.years.reduce(function (a, o) { return a + o[f]; }, 0); };
+    var noFee = M.run(Object.assign({}, inputs(state), { studPay: 0 })), fewer = s.rows.filter(function (x) { return x.name === "Paying companies"; })[0];
+    var items = [
+      ["CHF " + p.priceCo + " a month for companies?", "One year costs a company " + chf(yr) + ". Swiss university job boards charge CHF 350 to 2,000 a year for unlimited ads, so this price is " + (yr < 350 ? "below" : yr > 2000 ? "above" : "inside") + " that range. At this price, " + r.beCompanies[1] + " paying companies cover the 2028 costs."],
+      ["CHF " + p.pricePrem + " for a premium offer?", "Premium offers bring " + chf(sum("prem")) + " in three years, " + (tot.rev > 0 ? pct(sum("prem") / tot.rev) : "0%") + " of all revenue. The University of Geneva charges CHF 80 for the same kind of placement."],
+      ["A fee for students, or free?", "Every student uses UniConnect for free. If " + state.studPay + "% buy the optional premium for " + chf(p.studFee) + " a month, it adds " + chf(sum("stu")) + " in three years. Without it the three-year result is " + chf(noFee.total.profit) + ", so the plan does not depend on it."],
+      [p.coEnd.join(", ") + " paying companies?", "That is " + p.coEnd.map(function (c) { return pct(c / BIG_COMPANIES); }).join(", ") + " of the " + BIG_COMPANIES + " companies with ten or more jobs. With 30% fewer companies the three-year result is " + chf(fewer.low) + ". This is the assumption that matters most."],
+      ["What do we test first?", "Two numbers are still untested: how many pilot companies stay and pay, and how many students buy the premium. We ask both groups during the free pilot, before we spend the 2028 budget."],
+      ["Are the costs realistic?", "Costs are " + r.years.map(function (o) { return chf(o.cost); }).join(", ") + ". The student assistant planned for 2029 only pays off with " + r.beCompanies[2] + " paying companies. The plan has " + p.coEnd[2] + " by the end of 2029, so we should hire only when we get close to that number."],
+    ];
+    items.forEach(function (it) { var a = h("article", null, host); h("h3", null, a, it[0]); h("p", null, a, it[1]); });
+  }
+
+  /* ---------- controls ---------- */
+  var RANGES = ["pilot", "priceCo", "pricePrem", "co27", "co28", "co29", "studPay", "studFee", "st27", "st28", "st29", "costPct", "lifetime"];
+  function outputs() {
+    setText("o-pilot", state.timing === "full" ? "not used" : state.pilot === 0 ? "none" : state.pilot + " months, paid from " + label(state.pilot));
+    setText("o-priceCo", "CHF " + state.priceCo + ", " + chf(state.priceCo * 12) + " a year"); setText("o-pricePrem", "CHF " + state.pricePrem);
+    ["co27", "co28", "co29", "st27", "st28", "st29"].forEach(function (k) { setText("o-" + k, num(state[k])); });
+    setText("o-studPay", state.studPay + "%"); setText("o-studFee", "CHF " + state.studFee); setText("o-costPct", state.costPct + "%"); setText("o-lifetime", state.lifetime + " months");
+    setText("h-co", BIG_COMPANIES + " companies in Liechtenstein have ten or more jobs. " + pct(state.co29 / BIG_COMPANIES) + " of them pay by the end of 2029.");
+    var over = Math.max(state.st27, state.st28, state.st29) > UNI_STUDENTS; $("f-st").hidden = !over;
+    setText("f-st-text", "The University of Liechtenstein has " + UNI_STUDENTS + " students. More active students than that needs more universities.");
+  }
+  function syncInputs() { RANGES.forEach(function (k) { $(k).value = state[k]; }); $("t-ramp").checked = state.timing === "ramp"; $("t-full").checked = state.timing === "full"; $("pilot").disabled = state.timing === "full"; }
+  function syncPresets() { document.querySelectorAll("[data-preset]").forEach(function (b) { var want = Object.assign({}, BASE, PRESETS[b.getAttribute("data-preset")]), same = Object.keys(BASE).every(function (k) { return want[k] === state[k]; }); b.setAttribute("aria-pressed", same ? "true" : "false"); }); }
+  var result;
+  function render() {
+    result = M.run(inputs(state)); var s = M.sensitivity(inputs(state));
+    outputs(); syncPresets(); verdict(result); tiles(result); planTable(result); costTable(result); monthTable(result); tornado(s); decisions(result, s); drawCharts();
+  }
+  function drawCharts() { cashChart(result); revChart(result); yearChart(result); unitChart(result); }
+  RANGES.forEach(function (k) { $(k).addEventListener("input", function (e) { state[k] = Number(e.target.value); render(); }); });
+  ["t-ramp", "t-full"].forEach(function (id) { $(id).addEventListener("change", function (e) { if (e.target.checked) { state.timing = e.target.value; syncInputs(); render(); } }); });
+  document.querySelectorAll("[data-preset]").forEach(function (b) { b.addEventListener("click", function () { state = Object.assign({}, BASE, PRESETS[b.getAttribute("data-preset")]); syncInputs(); render(); }); });
+  $("reset").addEventListener("click", function () { state = Object.assign({}, BASE); syncInputs(); render(); });
+  var raf = 0, lastW = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () { var w = $("p-cash").clientWidth; if (w === lastW) return; lastW = w; cancelAnimationFrame(raf); raf = requestAnimationFrame(drawCharts); }).observe($("p-cash"));
+  window.addEventListener("scroll", hideTip, { passive: true });
+  syncInputs(); render();
+})();
+</script>
+</body>
+</html>

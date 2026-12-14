@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniConnect Job Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* Plan: a quiet app shell around one bold element, the dark "fit console" where a student sets German level and weekly hours and the job list answers at once. */
+:root{--bg:#F6F2F0;--surface:#FFFFFF;--surface-2:#F3EBE7;--ink:#1F1A18;--ink-2:#6B5D57;--line:#E9DFDA;--brand:#6E3B2F;--on-brand:#FFFFFF;--rose:#E8C4B8;--hero:#1F1A18;--on-hero:#F6EDE9;--good:#0AAC23;--good-ink:#006C10;--warn:#FBB315;--warn-ink:#6B4700;--shadow:0 1px 2px rgba(31,26,24,.05),0 10px 28px -14px rgba(31,26,24,.14);--display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141010;--surface:#1D1715;--surface-2:#2A211E;--ink:#F3ECE8;--ink-2:#B5A7A0;--line:#3A2E2A;--brand:#E8C4B8;--on-brand:#1F1A18;--rose:#E8C4B8;--hero:#241B18;--on-hero:#F6EDE9;--good:#0AAC23;--good-ink:#53C556;--warn:#FBB315;--warn-ink:#FBB315;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141010;--surface:#1D1715;--surface-2:#2A211E;--ink:#F3ECE8;--ink-2:#B5A7A0;--line:#3A2E2A;--brand:#E8C4B8;--on-brand:#1F1A18;--rose:#E8C4B8;--hero:#241B18;--on-hero:#F6EDE9;--good:#0AAC23;--good-ink:#53C556;--warn:#FBB315;--warn-ink:#FBB315;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #B4533C;outline-offset:2px;border-radius:8px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.muted{color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--brand);background:var(--brand);color:var(--on-brand);font-weight:700;text-decoration:none;cursor:pointer;transition:transform .12s ease,filter .12s ease}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.ghost:hover{background:var(--surface-2);filter:none}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px 22px;min-height:66px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:800 21px/1 var(--display);letter-spacing:-.02em}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:var(--hero);color:#E8C4B8;display:grid;place-items:center}
+.nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+.nav a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:10px;text-decoration:none;color:var(--ink-2);font-weight:600;font-size:15px}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#B4533C;color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.me{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:700}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--rose);color:#4E271E;font-weight:800;display:grid;place-items:center;flex:none}
+.plus{font-size:11px;font-weight:800;background:#B4533C;color:#fff;border-radius:6px;padding:2px 6px}
+.plus[hidden]{display:none}
+@media (max-width:760px){.me span.name{display:none}.me{margin-left:auto}.nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.nav a{white-space:nowrap}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#jobs" aria-label="UniConnect, go to jobs">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 8v4.5a5.5 5.5 0 0 0 11 0V8"/><circle cx="6.5" cy="4.8" r="2.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="4.8" r="2.3" fill="currentColor" stroke="none"/></svg></span>
+      UniConnect
+    </a>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <a class="me" href="#profile"><span class="avatar" aria-hidden="true">LM</span><span class="name">Leila M.</span><span class="plus" id="plusBadge" hidden>Plus</span></a>
+  </div>
+</header>
+
+<style>
+main{padding:26px 0 56px}
+.hero{background:radial-gradient(55% 120% at 100% 0%,rgba(232,196,184,.30),transparent 62%),radial-gradient(45% 90% at 0% 100%,rgba(180,83,60,.42),transparent 64%),var(--hero);color:var(--on-hero);border-radius:26px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,3vw,44px);align-items:center}
+.hero h1{font-size:clamp(30px,4vw,48px);font-weight:800;letter-spacing:-.035em;line-height:1.02}
+.hero .lead{margin-top:14px;color:#DCCBC4;font-size:17px;max-width:44ch}
+.console{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px;display:grid;gap:16px;backdrop-filter:blur(6px)}
+.fitline{display:flex;align-items:flex-end;gap:14px}
+.fitnum{font:800 clamp(64px,8vw,92px)/.86 var(--display);letter-spacing:-.05em;color:#E8C4B8;min-width:1.15ch;font-variant-numeric:tabular-nums}
+.fittext{font-size:17px;line-height:1.3;padding-bottom:6px}.fittext b{display:block;font-size:20px}
+.cl{display:grid;gap:7px}
+.cl-head{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;font-size:14px;color:#DCCBC4}
+.cl-head output{color:#fff;font-weight:700}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.levels button{min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-weight:700;cursor:pointer}
+.levels button:hover{background:rgba(255,255,255,.10)}
+.levels button[aria-pressed="true"]{background:#E8C4B8;border-color:#E8C4B8;color:#1F1A18}
+.console input[type=range]{width:100%;accent-color:#E8C4B8;margin:0;height:24px}
+.only{display:flex;align-items:center;gap:10px;font-size:14.5px;cursor:pointer}
+.only input{width:20px;height:20px;accent-color:#E8C4B8;margin:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 0}
+.tools input[type=search]{flex:1 1 260px;min-height:46px;border-radius:12px;border:1px solid var(--line);padding:0 14px;background:var(--surface)}
+.tools select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;cursor:pointer}
+.chip:hover{background:var(--surface-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:20px}
+.resultbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.resultbar h2{font-size:22px}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline;min-height:32px}
+.list{overflow:hidden}
+.job{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;padding:18px 20px;align-items:start;border-top:1px solid var(--line);transition:background .12s ease}
+.job:first-child{border-top:0}
+.job:hover{background:color-mix(in srgb,var(--surface-2) 55%,var(--surface))}
+.job.nofit{opacity:.78}
+.logo{width:52px;height:52px;border-radius:14px;color:#fff;font:800 17px var(--display);display:grid;place-items:center;flex:none}
+.job h3{font-size:19px;font-weight:700}
+.job h3 a{color:var(--ink);text-decoration:none}.job h3 a:hover{text-decoration:underline}
+.co{font-size:14.5px;color:var(--ink-2);margin-top:3px}
+.facts{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.facts li{font-size:13.5px;border-radius:8px;padding:4px 9px;background:var(--surface-2)}
+.facts li.ok{background:color-mix(in srgb,var(--good) 14%,var(--surface));color:var(--good-ink);font-weight:700}
+.facts li.no{background:color-mix(in srgb,var(--warn) 20%,var(--surface));color:var(--warn-ink);font-weight:700}
+.jobside{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:230px}
+.tag{font-size:12px;font-weight:800;border-radius:7px;padding:4px 9px;background:var(--rose);color:#4E271E}
+.tag.new{background:color-mix(in srgb,var(--good) 16%,var(--surface));color:var(--good-ink)}
+.save{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--brand)}
+.save[aria-pressed="true"]{background:var(--surface-2)}
+.empty{padding:30px;text-align:center;color:var(--ink-2)}
+aside{display:grid;gap:14px}
+.box{padding:18px 20px;display:grid;gap:12px}
+.box h2{font-size:17px;font-weight:700}
+.ringrow{display:flex;gap:14px;align-items:center}
+.ring{flex:none}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.check li{display:flex;gap:8px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink-2);flex:none}
+.dot.on{background:var(--brand);border-color:var(--brand)}
+.mini{display:grid;gap:2px;padding:10px 0 0;border-top:1px solid var(--line);font-size:14px}
+.mini:first-of-type{border-top:0;padding-top:0}
+.mini strong{font-weight:700}
+@media (max-width:940px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:44px minmax(0,1fr)}.jobside{grid-column:1/-1;justify-content:flex-start;max-width:none}.logo{width:44px;height:44px;border-radius:12px}}
+</style>
+<style>
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:700;text-decoration:none}
+.detail{padding:clamp(18px,3vw,30px);display:grid;gap:24px;margin-top:6px}
+.dhead{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:center}
+.dhead .logo{width:64px;height:64px;font-size:20px;border-radius:16px}
+.dhead h1{font-size:clamp(24px,3.2vw,34px);font-weight:800}
+.kicker{font-size:14px;font-weight:700;color:var(--ink-2)}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fact{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.fact span{font-size:13px;color:var(--ink-2)}
+.fact strong{font-weight:700}
+.week{display:grid;gap:10px}
+.week h2,.two h2,.detail>section>h2{font-size:18px;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:520px}
+.day{min-height:44px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.day.fixed{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.day.flex{border:2px dashed var(--brand);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.two ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;border-radius:8px;padding:5px 10px;background:var(--surface-2);color:var(--ink)}
+.status.good{background:color-mix(in srgb,var(--good) 14%,var(--surface));color:var(--good-ink)}
+.page-head{display:grid;gap:6px;margin-bottom:18px}
+.page-head h1{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+.rows{overflow:hidden}
+.rowcard{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;padding:18px 20px;align-items:center;border-top:1px solid var(--line)}
+.rowcard:first-child{border-top:0}
+.steps{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2);margin-top:8px;flex-wrap:wrap}
+.steps i{width:26px;height:4px;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--brand)}
+.steps b{color:var(--ink)}
+.profile{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lang{display:grid;grid-template-columns:86px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14.5px}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.bars i{height:8px;border-radius:4px;background:var(--line)}
+.bars i.on{background:var(--brand)}
+.pluscard{padding:20px;display:grid;gap:10px;background:radial-gradient(80% 120% at 100% 0%,rgba(232,196,184,.28),transparent 60%),var(--hero);color:var(--on-hero);border-radius:18px}
+.pluscard h2{font-size:20px;font-weight:800}
+.pluscard ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14.5px;color:#DCCBC4}
+.pluscard .btn{background:#E8C4B8;border-color:#E8C4B8;color:#1F1A18}
+.pluscard small{color:#DCCBC4}
+.pricing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.price{padding:22px;display:grid;gap:6px;align-content:start}
+.price.main{background:radial-gradient(80% 120% at 100% 0%,rgba(232,196,184,.28),transparent 60%),var(--hero);color:var(--on-hero);border-color:transparent}
+.price.main .muted{color:#DCCBC4}
+.price b{font:800 38px/1.05 var(--display);letter-spacing:-.03em}
+.price h2{font-size:15px;font-family:var(--body);font-weight:700;letter-spacing:0}
+.compare{margin-top:12px;font-size:14.5px;color:var(--ink-2);max-width:80ch}
+.tabs{display:flex;gap:8px;margin:28px 0 14px;flex-wrap:wrap}
+.form{padding:22px 24px;display:grid;gap:14px}
+.form .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:grid;gap:5px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.field select,.field input,.field textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font-weight:400;font-size:15.5px;color:var(--ink)}
+.field textarea{padding:10px 12px;min-height:84px;resize:vertical}
+.err{color:#B42323;font-size:14.5px;font-weight:700}
+.err:empty{display:none}
+.students{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.student{padding:18px 20px;display:grid;gap:9px}
+.shead{display:flex;gap:12px;align-items:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:520px;width:calc(100% - 32px);color:var(--ink);background:var(--surface)}
+dialog::backdrop{background:rgba(20,16,16,.55);backdrop-filter:blur(3px)}
+.dlg{padding:24px;display:grid;gap:14px}
+.dlg h2{font-size:24px;font-weight:800}
+.done{display:grid;justify-items:center;text-align:center;gap:10px;padding:10px 0}
+.tick{width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--good) 16%,var(--surface));display:grid;place-items:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.tick path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .35s .15s ease-out forwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;max-width:calc(100% - 32px);z-index:40}
+.toast:empty{display:none}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13.5px;color:var(--ink-2)}
+@media (max-width:940px){.profile,.pricing,.students,.two,.form .cols{grid-template-columns:minmax(0,1fr)}.grid6,.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dhead{grid-template-columns:52px minmax(0,1fr)}.dhead .logo{width:52px;height:52px}.dhead .actions{grid-column:1/-1}.rowcard{grid-template-columns:44px minmax(0,1fr)}.rowcard .actions{grid-column:1/-1}}
+</style>
+
+<main><div class="wrap" id="view" tabindex="-1"></div></main>
+
+<dialog id="applyDialog" aria-labelledby="applyTitle"><div class="dlg" id="applyBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer><div class="wrap">Prototype with sample data. All companies, people, listings and events on this site are fictional. Nothing you enter here is sent or stored.</div></footer>
+
+<script>
+(function () {
+  "use strict";
+  var LEVELS = ["", "A1", "A2", "B1", "B2", "C1", "C2"], DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WEEKDAYS = [0, 1, 2, 3, 4];
+  var ME = { name: "Leila M.", programme: "BSc Business Administration, 3rd semester", german: 2, availability: "" };
+  var jobs = [
+    { id: "j1", title: "Working Student, Client Reporting", company: "Naafkopf Private Bank", initials: "NP", tone: "#6E3B2F", type: "Working student", place: "Vaduz", hours: 16, hoursLabel: "16 hours a week", schedule: "Two days a week, you choose which", fixed: [], flex: WEEKDAYS, german: 0, langs: "English", field: "Finance", start: "February 2027", pay: "CHF 28 per hour", featured: true, posted: "2 days ago",
+      req: ["Bachelor or Master student in business or finance", "Confident with Excel", "Careful with numbers and deadlines"], tasks: ["Prepare monthly client reports", "Check portfolio data for errors", "Support the advisory team with presentations"], about: "A private bank in Vaduz with 60 employees. The reporting team works in English." },
+    { id: "j2", title: "Internship, Treasury and Liquidity", company: "Grauspitz Precision AG", initials: "GP", tone: "#3F5B6E", type: "Internship", place: "Schaan", hours: 40, hoursLabel: "Full time for 6 months", schedule: "Monday to Friday, start between 7 and 9", fixed: WEEKDAYS, flex: [], german: 0, langs: "English", field: "Finance", start: "March 2027", pay: "CHF 2,400 per month", featured: true, posted: "3 days ago",
+      req: ["Master student in finance or economics", "Interest in cash management", "Basic knowledge of Excel or Python"], tasks: ["Update the daily liquidity overview", "Help with the cash forecast", "Analyse currency exposure with the treasury team"], about: "An industrial company in Schaan that sells precision parts worldwide." },
+    { id: "j3", title: "Working Student, Data Analytics", company: "Kuhgrat Analytics", initials: "KA", tone: "#2F6B5E", type: "Working student", place: "Vaduz", hours: 14, hoursLabel: "12 to 16 hours a week", schedule: "Two days of your choice, one of them from home", fixed: [], flex: WEEKDAYS, german: 0, langs: "English", field: "IT and data", start: "As soon as possible", pay: "CHF 30 per hour", featured: false, posted: "1 day ago",
+      req: ["Student in information systems, data science or similar", "Good knowledge of SQL", "First experience with dashboards"], tasks: ["Build dashboards for clients", "Clean and document data sets", "Present results in short team meetings"], about: "A data consultancy with 15 people that works for banks and industry in the region." },
+    { id: "j4", title: "Barista, Part-time", company: "Café Augstenberg", initials: "CA", tone: "#8A5A2B", type: "Part-time", place: "Vaduz, 5 minutes from campus", hours: 8, hoursLabel: "8 hours a week", schedule: "Tuesday and Thursday afternoon, changed on request during exams", fixed: [1, 3], flex: [], german: 1, langs: "English or German", field: "Hospitality", start: "As soon as possible", pay: "CHF 24 per hour", featured: false, posted: "4 days ago",
+      req: ["Friendly with guests", "Reliable and on time", "No experience needed, we train you"], tasks: ["Prepare coffee and drinks", "Serve guests at the counter", "Keep the bar clean and stocked"], about: "A small café close to the university. Half of the team are students." },
+    { id: "j5", title: "Internship, Architecture and Visualisation", company: "Galinakopf Architekten", initials: "GA", tone: "#5B4A7A", type: "Internship", place: "Triesen", hours: 24, hoursLabel: "3 days a week for 4 months", schedule: "Three days, agreed with your timetable", fixed: [], flex: WEEKDAYS, german: 4, langs: "German and English", field: "Architecture", start: "April 2027", pay: "CHF 1,500 per month", featured: false, posted: "6 days ago",
+      req: ["Architecture student from the 4th semester", "Good knowledge of ArchiCAD or Revit", "German at level B2 for site meetings"], tasks: ["Draw plans and sections", "Create visualisations for competitions", "Join site visits with the project lead"], about: "An architecture office with 12 people that plans housing and public buildings." },
+    { id: "j6", title: "Working Student, Marketing and Social Media", company: "Mittagspitz Media", initials: "MM", tone: "#A3465A", type: "Working student", place: "Schaan", hours: 10, hoursLabel: "10 hours a week", schedule: "Team meeting on Tuesday, the other hours are flexible", fixed: [1], flex: [0, 2, 3, 4], german: 5, langs: "German", field: "Marketing", start: "February 2027", pay: "CHF 26 per hour", featured: false, posted: "5 days ago",
+      req: ["Very good written German (C1)", "Experience with Instagram and LinkedIn", "An eye for images and short videos"], tasks: ["Write and plan social media posts", "Edit short videos", "Report on reach and engagement every month"], about: "A regional media agency that works for local brands and events." },
+    { id: "j7", title: "Thesis Project: Demand Forecasting", company: "Falknis Logistics", initials: "FL", tone: "#34566F", type: "Thesis project", place: "Balzers", hours: 20, hoursLabel: "About 20 hours a week for 5 months", schedule: "You plan your own time, with a meeting every two weeks", fixed: [], flex: WEEKDAYS, german: 0, langs: "English", field: "IT and data", start: "Spring semester 2027", pay: "CHF 1,000 per month", featured: false, posted: "1 week ago",
+      req: ["Master student writing a thesis in 2027", "Knowledge of statistics or machine learning", "Able to work independently"], tasks: ["Analyse three years of shipment data", "Build and compare forecasting models", "Present the results to the management"], about: "A logistics company in Balzers with 90 employees and its own data team." },
+    { id: "j8", title: "Consulting Internship", company: "Rappenstein Consulting", initials: "RC", tone: "#6B5A2F", type: "Internship", place: "Vaduz", hours: 32, hoursLabel: "4 days a week for 6 months", schedule: "Monday to Thursday, Friday free for studies", fixed: [0, 1, 2, 3], flex: [], german: 3, langs: "English and German", field: "Consulting", start: "March 2027", pay: "CHF 2,200 per month", featured: false, posted: "2 days ago",
+      req: ["Master student in business, finance or law", "Structured way of working", "German at level B1 for client meetings"], tasks: ["Research markets and competitors", "Prepare client presentations", "Join workshops with clients"], about: "A consulting firm with 25 people that advises medium-sized companies." },
+    { id: "j9", title: "Front Desk, Weekend Shifts", company: "Alpspitz Lodge", initials: "AL", tone: "#4A6B3A", type: "Part-time", place: "Malbun", hours: 12, hoursLabel: "12 hours a week", schedule: "Saturday and Sunday, bus pass included", fixed: [5, 6], flex: [], german: 2, langs: "English and basic German", field: "Hospitality", start: "December 2026", pay: "CHF 25 per hour", featured: false, posted: "3 days ago",
+      req: ["Friendly and calm with guests", "English and basic German (A2)", "Free on weekends in the winter season"], tasks: ["Welcome guests and handle check-in", "Answer questions by phone and e-mail", "Help with bookings for ski lessons"], about: "A mountain lodge with 40 rooms that is open in the winter and summer season." },
+    { id: "j10", title: "Working Student, Software Testing", company: "Dreischwestern Software", initials: "DS", tone: "#3E4E8A", type: "Working student", place: "Ruggell", hours: 15, hoursLabel: "15 hours a week", schedule: "Two days of your choice, working from home is possible", fixed: [], flex: WEEKDAYS, german: 0, langs: "English", field: "IT and data", start: "February 2027", pay: "CHF 29 per hour", featured: false, posted: "1 week ago",
+      req: ["Student in computer science or information systems", "Careful and structured", "First experience with test automation is a plus"], tasks: ["Test new releases", "Write and maintain automated tests", "Document bugs for the developers"], about: "A software company with 30 people that builds tools for insurers." }
+  ];
+  var students = [
+    { id: "s1", name: "Leila M.", initials: "LM", programme: "BSc Business Administration, 3rd semester", langs: "French, English C1, German A2", avail: "12 hours a week", skills: "Excel, reporting, customer service" },
+    { id: "s2", name: "Jonas K.", initials: "JK", programme: "MSc Information Systems, 1st semester", langs: "German, English C1", avail: "16 hours a week", skills: "SQL, Python, dashboards" },
+    { id: "s3", name: "Amira S.", initials: "AS", programme: "MSc Finance, 2nd semester", langs: "English C1, Arabic, German B1", avail: "Internship from March 2027", skills: "Valuation, Excel, Bloomberg basics" },
+    { id: "s4", name: "Tomás R.", initials: "TR", programme: "BSc Architecture, 5th semester", langs: "Spanish, English B2, German B2", avail: "3 days a week", skills: "ArchiCAD, Rhino, visualisation" },
+    { id: "s5", name: "Mei L.", initials: "ML", programme: "MSc Information Systems, 3rd semester", langs: "Mandarin, English C1", avail: "Thesis project in 2027", skills: "Machine learning, statistics, R" },
+    { id: "s6", name: "Luca B.", initials: "LB", programme: "BSc Business Administration, 5th semester", langs: "German, Italian, English B2", avail: "10 hours a week", skills: "Social media, video editing, events" }
+  ];
+  var state = { q: "", type: "All", field: "any", maxHours: 40, onlyFit: true, saved: {}, applications: [], plus: false,
+    invitations: [{ id: "i1", jobId: "j3", note: "Your profile fits our data team. We would like to meet you." }, { id: "i2", jobId: "j9", note: "We are looking for weekend staff who speak French and English." }],
+    invited: {}, profileDone: { info: true, cv: true, langs: true, avail: false }, tab: "post", posted: 0, formError: "" };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var job = function (id) { for (var i = 0; i < jobs.length; i++) if (jobs[i].id === id) return jobs[i]; return null; };
+  var applied = function (id) { return state.applications.some(function (a) { return a.jobId === id; }); };
+  var fitLang = function (j) { return j.german <= ME.german; };
+  var fitHours = function (j) { return j.hours <= state.maxHours; };
+  var fits = function (j) { return fitLang(j) && fitHours(j); };
+  var toastTimer;
+  function toast(msg) { $("toast").textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { $("toast").textContent = ""; }, 3200); }
+  function route() { var h = (location.hash || "#jobs").slice(1); return /^[a-z0-9-]+$/.test(h) ? h : "jobs"; }
+
+  function nav() {
+    var r = route(), items = [["jobs", "Jobs", 0], ["applications", "Applications", state.applications.length], ["invitations", "Invitations", state.invitations.length], ["profile", "Profile", 0], ["companies", "For companies", 0]];
+    $("nav").innerHTML = items.map(function (i) {
+      var cur = r === i[0] || (i[0] === "jobs" && r.indexOf("job-") === 0);
+      return '<a href="#' + i[0] + '"' + (cur ? ' aria-current="page"' : "") + ">" + i[1] + (i[2] ? ' <span class="count">' + i[2] + "</span>" : "") + "</a>";
+    }).join("");
+    $("plusBadge").hidden = !state.plus;
+  }
+  function langFact(j) { return fitLang(j) ? '<li class="ok">' + (j.german ? "German " + LEVELS[j.german] + " is enough" : "English is enough") + "</li>" : '<li class="no">German ' + LEVELS[j.german] + " needed</li>"; }
+  function hoursFact(j) { return fitHours(j) ? '<li class="ok">' + esc(j.hoursLabel) + "</li>" : '<li class="no">' + esc(j.hoursLabel) + ", over your " + state.maxHours + "</li>"; }
+  function logo(j) { return '<div class="logo" style="background:' + j.tone + '" aria-hidden="true">' + esc(j.initials) + "</div>"; }
+  function card(j) {
+    var saved = !!state.saved[j.id];
+    return '<article class="job' + (fits(j) ? "" : " nofit") + '">' + logo(j) +
+      '<div><h3><a href="#job-' + j.id + '">' + esc(j.title) + '</a></h3><p class="co">' + esc(j.company) + ", " + esc(j.place) + "</p>" +
+      '<ul class="facts">' + langFact(j) + hoursFact(j) + "<li>" + esc(j.type) + "</li><li>" + esc(j.pay) + "</li></ul></div>" +
+      '<div class="jobside">' + (j.isNew ? '<span class="tag new">New</span>' : j.featured ? '<span class="tag">Featured</span>' : "") +
+      '<button class="save" type="button" data-act="save" data-id="' + j.id + '" aria-pressed="' + saved + '" aria-label="' + (saved ? "Remove from saved jobs" : "Save this job") + '"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="' + (saved ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button>' +
+      '<a class="btn small" href="#job-' + j.id + '">' + (applied(j.id) ? "Applied" : "View job") + "</a></div></article>";
+  }
+  function pool() {
+    var q = state.q.trim().toLowerCase();
+    return jobs.filter(function (j) {
+      if (q && (j.title + " " + j.company + " " + j.field + " " + j.place).toLowerCase().indexOf(q) < 0) return false;
+      if (state.type === "Saved") { if (!state.saved[j.id]) return false; } else if (state.type !== "All" && j.type !== state.type) return false;
+      if (state.field !== "any" && j.field !== state.field) return false;
+      return true;
+    });
+  }
+  var rank = function (j) { return (j.isNew ? 4 : 0) + (j.featured ? 2 : 0) + (fits(j) ? 1 : 0); };
+  function results() {
+    var all = pool(), fit = all.filter(fits), rest = all.length - fit.length, list = (state.onlyFit ? fit : all).slice().sort(function (a, b) { return rank(b) - rank(a); });
+    var head = state.onlyFit ? fit.length + (fit.length === 1 ? " job fits you" : " jobs fit you") : all.length + (all.length === 1 ? " job" : " jobs") + ", " + fit.length + " fit you";
+    var more = state.onlyFit && rest > 0 ? '<button class="linkbtn" type="button" data-act="showall">Show the ' + rest + " that " + (rest === 1 ? "does" : "do") + " not fit yet</button>" : !state.onlyFit && rest > 0 ? '<button class="linkbtn" type="button" data-act="showfit">Show only jobs that fit</button>' : "";
+    $("results").innerHTML = '<div class="resultbar"><h2>' + head + "</h2>" + more + "</div>" +
+      (list.length ? '<div class="card list">' + list.map(card).join("") + "</div>" : '<div class="card empty">No job matches these filters. Raise your weekly hours or remove a filter to see more jobs.</div>');
+  }
+  function fitCount() {
+    var n = jobs.filter(fits).length, el = $("fitnum");
+    if (el) { el.textContent = n; $("fittotal").textContent = "of " + jobs.length + " jobs"; }
+  }
+  function chips() {
+    $("chips").innerHTML = ["All", "Internship", "Working student", "Part-time", "Thesis project", "Saved"].map(function (t) {
+      return '<button class="chip" type="button" data-act="type" data-v="' + t + '" aria-pressed="' + (state.type === t) + '">' + t + "</button>";
+    }).join("");
+  }
+  function levelButtons() {
+    $("levels").innerHTML = [1, 2, 3, 4, 5].map(function (l) { return '<button type="button" data-act="level" data-v="' + l + '" aria-pressed="' + (ME.german === l) + '">' + LEVELS[l] + "</button>"; }).join("");
+    $("o-hours").textContent = "up to " + state.maxHours;
+  }
+  function ring(pct) { var c = 2 * Math.PI * 22; return '<svg class="ring" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Profile ' + pct + ' percent complete"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--brand)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">' + pct + "%</text></svg>"; }
+  function sidebar() {
+    var d = state.profileDone, pct = [d.info, d.cv, d.langs, d.avail].filter(Boolean).length * 25;
+    var inv = state.invitations.map(function (i) { var j = job(i.jobId); return '<div class="mini"><strong>' + esc(j.company) + '</strong><span class="muted">invites you: ' + esc(j.title) + "</span></div>"; }).join("");
+    return '<section class="card box" aria-label="Your profile"><div class="ringrow">' + ring(pct) + "<h2>" + (pct === 100 ? "Your profile is complete" : "Finish your profile") + "</h2></div>" +
+      '<ul class="check"><li><span class="dot on"></span>Personal information</li><li><span class="dot on"></span>CV uploaded</li><li><span class="dot on"></span>Languages</li><li><span class="dot' + (d.avail ? " on" : "") + '"></span>Availability</li></ul>' +
+      '<a class="btn ghost small" href="#profile">' + (d.avail ? "View profile" : "Add your availability") + "</a></section>" +
+      '<section class="card box" aria-label="Invitations"><h2>Companies that invited you</h2>' + (inv || '<p class="muted" style="font-size:14px">No open invitations.</p>') + '<a class="btn ghost small" href="#invitations">Open invitations</a></section>' +
+      '<section class="card box" aria-label="Events"><h2>Next events</h2><div class="mini"><strong>Career fair on campus</strong><span class="muted">18 March 2027, 10:00 to 16:00</span></div><div class="mini"><strong>Workshop: your first application in Liechtenstein</strong><span class="muted">25 February 2027, online</span></div></section>';
+  }
+  function viewJobs() {
+    var fields = ["Finance", "IT and data", "Marketing", "Consulting", "Architecture", "Hospitality"];
+    $("view").innerHTML = '<section class="hero"><div><h1>Jobs that fit your studies, your hours and your German.</h1><p class="lead">Every listing on UniConnect shows hours, languages and pay. Tell us what you can do, and see at once which local jobs are for you.</p></div>' +
+      '<div class="console" aria-label="What fits you"><div class="fitline" aria-live="polite"><span class="fitnum" id="fitnum"></span><span class="fittext"><b id="fittotal"></b>fit you right now</span></div>' +
+      '<div class="cl"><div class="cl-head"><span id="lv-label">Your German level</span><span>English C1 and French are in your profile</span></div><div class="levels" id="levels" role="group" aria-labelledby="lv-label"></div></div>' +
+      '<div class="cl"><div class="cl-head"><label for="maxHours">Hours you can work a week</label><output id="o-hours" for="maxHours"></output></div><input type="range" id="maxHours" min="4" max="40" step="2" value="' + state.maxHours + '"></div>' +
+      '<label class="only" for="onlyFit"><input type="checkbox" id="onlyFit"' + (state.onlyFit ? " checked" : "") + '>Only show jobs that fit me</label></div></section>' +
+      '<div class="tools"><label for="q" style="position:absolute;left:-9999px">Search jobs</label><input id="q" type="search" placeholder="Search by job title, company or place" value="' + esc(state.q) + '">' +
+      '<label for="fField" style="position:absolute;left:-9999px">Field</label><select id="fField"><option value="any">All fields</option>' + fields.map(function (f) { return "<option>" + f + "</option>"; }).join("") + "</select></div>" +
+      '<div class="chips" id="chips" role="group" aria-label="Job type"></div>' +
+      '<div class="layout"><div id="results" aria-live="polite"></div><aside>' + sidebar() + "</aside></div>";
+    $("fField").value = state.field;
+    levelButtons(); chips(); fitCount(); results();
+  }
+  function week(j) {
+    var cells = DAYS.map(function (d, i) { var cls = j.fixed.indexOf(i) >= 0 ? " fixed" : j.flex.indexOf(i) >= 0 ? " flex" : ""; return '<div class="day' + cls + '">' + d + "</div>"; }).join("");
+    var key = (j.fixed.length ? "Filled days are fixed working days. " : "") + (j.flex.length ? "Dashed days are possible, you agree them with the company." : "");
+    return '<section class="week"><h2>Your week in this job</h2><div class="days" role="img" aria-label="' + esc(j.schedule) + '">' + cells + '</div><p class="muted" style="font-size:14.5px">' + esc(j.schedule) + ". " + key + "</p></section>";
+  }
+  function viewJob(id) {
+    var j = job(id);
+    if (!j) { location.hash = "#jobs"; return; }
+    var facts = [["Hours", j.hoursLabel], ["Languages", j.langs + (j.german ? " (German " + LEVELS[j.german] + ")" : "")], ["Pay", j.pay], ["Start", j.start], ["Place", j.place], ["Posted", j.posted]];
+    var li = function (x) { return "<li>" + esc(x) + "</li>"; };
+    $("view").innerHTML = '<a class="back" href="#jobs"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All jobs</a>' +
+      '<article class="card detail"><div class="dhead">' + logo(j) + '<div><p class="kicker">' + esc(j.type) + ", " + esc(j.field) + "</p><h1>" + esc(j.title) + '</h1><p class="co">' + esc(j.company) + ", " + esc(j.place) + '</p><ul class="facts">' + langFact(j) + hoursFact(j) + "</ul></div>" +
+      '<div class="actions">' + (applied(j.id) ? '<span class="status good">Application sent</span>' : '<button class="btn" type="button" data-act="apply" data-id="' + j.id + '">Apply with my profile</button>') +
+      '<button class="btn ghost" type="button" data-act="save" data-id="' + j.id + '">' + (state.saved[j.id] ? "Saved" : "Save") + "</button></div></div>" +
+      '<div class="grid6">' + facts.map(function (f) { return '<div class="fact"><span>' + f[0] + "</span><strong>" + esc(f[1]) + "</strong></div>"; }).join("") + "</div>" + week(j) +
+      '<div class="two"><section><h2>What you need</h2><ul>' + j.req.map(li).join("") + "</ul></section><section><h2>What you will do</h2><ul>" + j.tasks.map(li).join("") + "</ul></section></div>" +
+      "<section><h2>About " + esc(j.company) + '</h2><p class="muted" style="margin-top:8px">' + esc(j.about) + "</p></section></article>";
+  }
+  function steps(n) { var names = ["Sent", "Seen by the company", "Interview"]; return '<div class="steps">' + names.map(function (s, i) { return '<i class="' + (i < n ? "on" : "") + '"></i>' + (i === n - 1 ? "<b>" + s + "</b>" : "<span>" + s + "</span>"); }).join("") + "</div>"; }
+  function viewApplications() {
+    var rows = state.applications.map(function (a) {
+      var j = job(a.jobId);
+      return '<article class="rowcard">' + logo(j) + '<div><h3 style="font-size:19px"><a href="#job-' + j.id + '" style="color:var(--ink)">' + esc(j.title) + '</a></h3><p class="co">' + esc(j.company) + ", " + esc(j.place) + "</p>" + steps(a.step) + '</div><div class="actions"><span class="status' + (a.step === 3 ? " good" : "") + '">' + (a.step === 3 ? "Invited to interview" : "Sent") + "</span></div></article>";
+    }).join("");
+    $("view").innerHTML = '<div class="page-head"><h1>Your applications</h1><p class="muted">Companies answer here, so you always see where each application stands.</p></div>' +
+      (rows ? '<div class="card rows">' + rows + "</div>" : '<div class="card empty">You have not applied yet. <a href="#jobs">Find a job that fits you</a>.</div>');
+  }
+  function viewInvitations() {
+    var rows = state.invitations.map(function (i) {
+      var j = job(i.jobId);
+      return '<article class="rowcard">' + logo(j) + '<div><p class="kicker">' + esc(j.company) + ' invites you</p><h3 style="font-size:19px;margin-top:2px"><a href="#job-' + j.id + '" style="color:var(--ink)">' + esc(j.title) + '</a></h3><p class="muted" style="font-size:14.5px;margin-top:4px">' + esc(i.note) + '</p></div><div class="actions"><button class="btn small" type="button" data-act="accept" data-id="' + i.id + '">Accept</button><button class="btn ghost small" type="button" data-act="decline" data-id="' + i.id + '">Decline</button></div></article>';
+    }).join("");
+    $("view").innerHTML = '<div class="page-head"><h1>Invitations from companies</h1><p class="muted">Companies can find your profile and invite you directly. You decide.</p></div>' +
+      (rows ? '<div class="card rows">' + rows + "</div>" : '<div class="card empty">No open invitations. Companies find you more easily when your profile is complete.</div>');
+  }
+  function langRow(name, level, text) { var b = ""; for (var i = 1; i <= 6; i++) b += '<i class="' + (i <= level ? "on" : "") + '"></i>'; return '<div class="lang"><strong>' + name + '</strong><div class="bars" aria-hidden="true">' + b + '</div><span class="muted">' + text + "</span></div>"; }
+  function viewProfile() {
+    var d = state.profileDone, pct = [d.info, d.cv, d.langs, d.avail].filter(Boolean).length * 25;
+    $("view").innerHTML = '<div class="page-head"><h1>Your profile</h1><p class="muted">Companies see this profile when you apply or when they search for students.</p></div><div class="profile">' +
+      '<section class="card detail" style="margin-top:0"><div class="shead"><span class="avatar" style="width:60px;height:60px;font-size:19px" aria-hidden="true">LM</span><div><h2 style="font-size:24px;font-weight:800">' + ME.name + '</h2><p class="muted">' + ME.programme + "</p></div></div>" +
+      '<section style="display:grid;gap:10px"><h2 style="font-size:18px;font-weight:700">Languages</h2>' + langRow("French", 6, "native") + langRow("English", 5, "C1") + langRow("German", ME.german, LEVELS[ME.german]) + "</section>" +
+      '<div class="pgrid"><div class="fact"><span>CV</span><strong>CV_Leila_M.pdf, uploaded</strong></div><div class="fact"><span>Looking for</span><strong>Working student job or internship</strong></div><div class="fact"><span>Availability</span><strong>' + (d.avail ? esc(ME.availability) : "Not added yet") + '</strong></div><div class="fact"><span>Profile</span><strong>' + pct + "% complete</strong></div></div>" +
+      '<form id="availForm" class="actions" style="align-items:flex-end"><label class="field" for="avail">Hours you can work each week<select id="avail"><option>8 hours a week</option><option selected>12 hours a week</option><option>16 hours a week</option><option>20 hours a week</option></select></label><button class="btn" type="submit">' + (d.avail ? "Update availability" : "Add availability") + "</button></form></section>" +
+      '<aside><section class="pluscard"><h2>UniConnect Plus</h2><p style="font-size:15px">Optional, CHF 5 a month. UniConnect stays free without it.</p><ul><li>See new jobs one day earlier</li><li>Your profile comes first when companies search</li><li>See which companies looked at your profile</li></ul>' +
+      '<button class="btn" type="button" data-act="plus">' + (state.plus ? "Turn Plus off" : "Try Plus in this demo") + "</button><small>" + (state.plus ? "Plus is on in this demo. No payment is taken." : "This is a prototype. No payment is taken.") + "</small></section></aside></div>";
+  }
+  function viewCompanies() {
+    var tabs = [["post", "Post a job"], ["find", "Find students"]], body;
+    if (state.tab === "post") {
+      body = '<form class="card form" id="postForm" novalidate><div class="cols"><label class="field" for="pTitle">Job title<input id="pTitle" maxlength="70" placeholder="Working Student, Controlling"></label>' +
+        '<label class="field" for="pType">Type<select id="pType"><option>Working student</option><option>Internship</option><option>Part-time</option><option>Thesis project</option></select></label>' +
+        '<label class="field" for="pHours">Hours a week<input id="pHours" type="number" min="2" max="40" value="12"></label>' +
+        '<label class="field" for="pGerman">German needed<select id="pGerman"><option value="0">Not required</option><option value="2">A2</option><option value="3">B1</option><option value="4">B2</option><option value="5">C1</option></select></label>' +
+        '<label class="field" for="pPay">Pay<input id="pPay" maxlength="40" placeholder="CHF 27 per hour"></label>' +
+        '<label class="field" for="pPlace">Place<input id="pPlace" maxlength="40" value="Vaduz"></label></div>' +
+        '<label class="field" for="pReq">What the student needs<textarea id="pReq" maxlength="300" placeholder="One requirement per line"></textarea></label>' +
+        '<label class="field" for="pTasks">What the student will do<textarea id="pTasks" maxlength="300" placeholder="One task per line"></textarea></label>' +
+        '<p class="err" id="postErr" role="alert">' + esc(state.formError) + '</p><div class="actions"><button class="btn" type="submit">Publish job</button><span class="muted" style="font-size:14.5px">Hours, language and pay are required on every listing.</span></div></form>';
+    } else {
+      body = '<div class="students">' + students.map(function (s) {
+        var done = !!state.invited[s.id];
+        return '<article class="card student"><div class="shead"><span class="avatar" aria-hidden="true">' + s.initials + '</span><div><h3 style="font-size:18px">' + s.name + '</h3><p class="muted" style="font-size:14.5px">' + s.programme + '</p></div></div><ul class="facts" style="margin:0"><li>' + s.langs + "</li><li>" + s.avail + '</li></ul><p style="font-size:14.5px">' + s.skills + '</p><div class="actions">' +
+          (done ? '<span class="status good">Invitation sent</span>' : '<button class="btn small" type="button" data-act="invite" data-id="' + s.id + '">Invite to apply</button>') + "</div></article>";
+      }).join("") + "</div>";
+    }
+    $("view").innerHTML = '<div class="page-head"><p class="kicker">For companies, sample view for Kuhgrat Analytics</p><h1>Reach students in Liechtenstein directly</h1><p class="muted">Post student jobs, search profiles and invite the students who fit.</p></div>' +
+      '<div class="pricing"><section class="card price main"><h2>Company subscription</h2><b>CHF 49</b><p>per month</p><p class="muted" style="font-size:14.5px">Unlimited student job listings, your company profile, and search and invite students.</p></section>' +
+      '<section class="card price"><h2>Premium offer</h2><b>CHF 80</b><p>per job offer</p><p class="muted" style="font-size:14.5px">Your job is shown at the top of the results as a featured listing.</p></section>' +
+      '<section class="card price"><h2>Pilot</h2><b>Free</b><p>for the first 15 companies</p><p class="muted" style="font-size:14.5px">Use the platform free of charge until 30 June 2027. You pay only after you have seen applicants.</p></section></div>' +
+      '<p class="compare">One year of UniConnect costs CHF 588. For comparison, a single 30-day job ad on a regional job board costs CHF 420 (CH Media price list, January 2026).</p>' +
+      '<div class="tabs" role="group" aria-label="Company tools">' + tabs.map(function (t) { return '<button class="chip" type="button" data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (state.tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>" + body;
+  }
+  function render() {
+    var r = route();
+    if (r.indexOf("job-") === 0) viewJob(r.slice(4));
+    else if (r === "applications") viewApplications();
+    else if (r === "invitations") viewInvitations();
+    else if (r === "profile") viewProfile();
+    else if (r === "companies") viewCompanies();
+    else viewJobs();
+    nav();
+  }
+  function openApply(id) {
+    var j = job(id);
+    $("applyBody").innerHTML = '<p class="kicker">Apply</p><h2 id="applyTitle">' + esc(j.title) + '</h2><p class="muted">' + esc(j.company) + ' receives your profile and CV.</p><div class="fact"><span>Your profile</span><strong>' + ME.name + ", " + ME.programme + "</strong><span>French, English C1, German " + LEVELS[ME.german] + "</span></div>" +
+      '<label class="field" for="applyMsg">Message to the company (optional)<textarea id="applyMsg" maxlength="400" placeholder="Why does this job fit you?"></textarea></label>' +
+      '<div class="actions"><button class="btn" type="button" data-act="send" data-id="' + j.id + '">Send application</button><button class="btn ghost" type="button" data-act="close">Cancel</button></div>';
+    var dlg = $("applyDialog");
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function sentApply(id) {
+    var j = job(id);
+    $("applyBody").innerHTML = '<div class="done"><span class="tick" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--good-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2 id="applyTitle">Application sent</h2><p class="muted">' + esc(j.company) + " has your profile and CV. You can follow the answer under Applications.</p>" +
+      '<div class="actions" style="justify-content:center"><a class="btn" href="#applications" data-act="close">See my applications</a><button class="btn ghost" type="button" data-act="close">Keep looking</button></div></div>';
+  }
+  function closeApply() { var dlg = $("applyDialog"); if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); } }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act"), id = b.getAttribute("data-id"), v = b.getAttribute("data-v");
+    if (act === "save") { state.saved[id] = !state.saved[id]; toast(state.saved[id] ? "Job saved" : "Removed from saved jobs"); if (route() === "jobs") results(); else render(); }
+    else if (act === "type") { state.type = v; chips(); results(); }
+    else if (act === "level") { ME.german = Number(v); levelButtons(); fitCount(); results(); }
+    else if (act === "showall") { state.onlyFit = false; $("onlyFit").checked = false; results(); }
+    else if (act === "showfit") { state.onlyFit = true; $("onlyFit").checked = true; results(); }
+    else if (act === "apply") openApply(id);
+    else if (act === "close") closeApply();
+    else if (act === "send") { state.applications.unshift({ jobId: id, step: 1 }); sentApply(id); render(); }
+    else if (act === "accept") { var inv = state.invitations.filter(function (i) { return i.id === id; })[0]; state.invitations = state.invitations.filter(function (i) { return i.id !== id; }); var ex = state.applications.filter(function (a) { return a.jobId === inv.jobId; })[0]; if (ex) ex.step = 3; else state.applications.unshift({ jobId: inv.jobId, step: 3 }); toast("Invitation accepted. The company will contact you."); render(); }
+    else if (act === "decline") { state.invitations = state.invitations.filter(function (i) { return i.id !== id; }); toast("Invitation declined"); render(); }
+    else if (act === "tab") { state.tab = v; state.formError = ""; render(); }
+    else if (act === "invite") { state.invited[id] = true; toast("Invitation sent"); render(); }
+    else if (act === "plus") { state.plus = !state.plus; toast(state.plus ? "Plus is on in this demo" : "Plus is off"); render(); }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "q") { state.q = e.target.value; results(); }
+    else if (e.target.id === "maxHours") { state.maxHours = Number(e.target.value); $("o-hours").textContent = "up to " + state.maxHours; fitCount(); results(); }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "fField") { state.field = t.value; results(); }
+    else if (t.id === "onlyFit") { state.onlyFit = t.checked; results(); }
+  });
+  document.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (e.target.id === "availForm") { ME.availability = $("avail").value; state.maxHours = parseInt(ME.availability, 10) || state.maxHours; state.profileDone.avail = true; toast("Availability saved"); render(); return; }
+    if (e.target.id !== "postForm") return;
+    var title = $("pTitle").value.trim(), pay = $("pPay").value.trim(), hours = Number($("pHours").value), place = $("pPlace").value.trim() || "Vaduz";
+    if (!title || !pay || !(hours >= 2 && hours <= 40)) { state.formError = "Add a job title, the pay and the hours a week (2 to 40) before you publish."; $("postErr").textContent = state.formError; return; }
+    var lines = function (s, fallback) { var a = s.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); return a.length ? a.slice(0, 5) : [fallback]; };
+    var g = Number($("pGerman").value);
+    state.posted += 1; state.formError = "";
+    jobs.unshift({ id: "n" + state.posted, title: title, company: "Kuhgrat Analytics", initials: "KA", tone: "#2F6B5E", type: $("pType").value, place: place, hours: hours, hoursLabel: hours + " hours a week", schedule: "Days agreed with your timetable", fixed: [], flex: WEEKDAYS, german: g, langs: g ? "German and English" : "English", field: "IT and data", start: "By agreement", pay: pay, featured: false, isNew: true, posted: "today",
+      req: lines($("pReq").value, "Requirements will follow"), tasks: lines($("pTasks").value, "Tasks will follow"), about: "A data consultancy with 15 people that works for banks and industry in the region." });
+    state.q = ""; state.type = "All"; state.field = "any";
+    toast("Job published. Students can see it now.");
+    location.hash = "#jobs";
+  });
+  window.addEventListener("hashchange", function () { closeApply(); render(); window.scrollTo(0, 0); });
+  render();
+})();
+</script>
+</body>
+</html>
